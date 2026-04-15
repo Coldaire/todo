@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待办清单</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ===== 主题变量 ===== */
+  /*
+    通用规则（所有主题）：
+    --tab-bg      未选中tab背景
+    --tab-fg      未选中tab文字
+    --tab-on-bg   选中tab背景（撞色）
+    --tab-on-fg   选中tab文字（与撞色对比）
+    --sub-bg      二级未选中背景
+    --sub-fg      二级未选中文字
+    --sub-on-bg   二级选中背景
+    --sub-on-fg   二级选中文字
+  */
+
+  /* 翡翠林 — 色卡5色全用 */
+  :root {
+    --bg:        #adbc9f;                   /* #ADBC9F 灰绿 大背景 */
+    --card:      rgba(251,250,218,0.52);    /* #FBFADA 极浅 大色块 */
+    --tab-bg:    rgba(255,255,255,0.65);    /* 未选中：白底 */
+    --tab-fg:    #436850;                   /* 未选中：中深绿字 */
+    --tab-on-bg: #f8d794;                   /* 一级选中：暖黄撞色 */
+    --tab-on-fg: #284139;                   /* 一级选中字：深绿 */
+    --sub-bg:    transparent;
+    --sub-fg:    #808076;                   /* Wasabi灰绿 */
+    --sub-on-bg: #284139;                   /* 二级选中：深祖母绿 */
+    --sub-on-fg: #fbfada;                   /* 二级选中字：极浅 */
+    --active1:   #284139;
+    --active2bg: #f8d794;
+    --active2fg: #284139;
+    --pill-on:   #284139;
+    --btn:       #284139;
+    --btn-h:     #12372a;
+    --glow:      rgba(67,104,80,0.22);
+    --glow-b:    #808076;
+    --icon:      #436850;
+    --check:     #436850;
+  }
+
+  /* 暖米 */
+  body.theme-warm {
+    --bg:        #f2ede4;
+    --card:      rgba(255,252,248,0.52);
+    --tab-bg:    rgba(255,255,255,0.75);
+    --tab-fg:    #6b5c4e;
+    --tab-on-bg: #6b5c4e;
+    --tab-on-fg: #fff8f2;
+    --sub-bg:    rgba(255,255,255,0.5);
+    --sub-fg:    #a09080;
+    --sub-on-bg: #e8e0d5;
+    --sub-on-fg: #6b5c4e;
+    --active1:   #6b5c4e;
+    --active2bg: #e8e0d5;
+    --active2fg: #6b5c4e;
+    --pill-on:   #6b5c4e;
+    --btn:       #6b5c4e;
+    --btn-h:     #544840;
+    --glow:      rgba(180,155,125,0.22);
+    --glow-b:    #c8b09a;
+    --icon:      #a08870;
+    --check:     #a08870;
+  }
+
+  /* 所有主题渐变tab覆盖 */
+
+  /* 翡翠林：深祖母绿→中绿 */
+  body:not([class*="theme"]) .nav-btn.active,
+  body:not([class*="theme"]) .nav-group-btn.active,
+  body:not([class*="theme"]) .pill.active,
+  body:not([class*="theme"]) .add-btn {
+    background: linear-gradient(135deg, #e8c870, #f8d794) !important;
+    color: #284139;
+  }
+  body:not([class*="theme"]) .add-btn:hover {
+    background: linear-gradient(135deg, #d8b860, #e8c870) !important;
+    color: #284139;
+  }
+  body:not([class*="theme"]) .sub-btn.active,
+  body:not([class*="theme"]) .mini-pill.active {
+    background: linear-gradient(135deg, #12372a, #284139) !important;
+    color: #fbfada;
+  }
+
+  /* 暖米：深棕→中棕 */
+  body.theme-warm .nav-btn.active,
+  body.theme-warm .nav-group-btn.active,
+  body.theme-warm .pill.active,
+  body.theme-warm .add-btn {
+    background: linear-gradient(135deg, #544840, #6b5c4e) !important;
+    color: #fff;
+  }
+  body.theme-warm .add-btn:hover {
+    background: linear-gradient(135deg, #3e342e, #544840) !important;
+  }
+
+  /* 暗夜：浅粉→更浅粉奶 */
+  body.theme-dark .nav-btn.active,
+  body.theme-dark .nav-group-btn.active {
+    background: linear-gradient(135deg, #d4a8a4, #fbe4d8);
+    color: #1a1a1a;
+  }
+  body.theme-dark .pill.active {
+    background: linear-gradient(135deg, #d4a8a4, #fbe4d8);
+    color: #1a1a1a;
+  }
+  body.theme-dark .add-btn {
+    background: linear-gradient(135deg, #d4a8a4, #fbe4d8);
+    color: #1a1a1a;
+  }
+  body.theme-dark .add-btn:hover {
+    background: linear-gradient(135deg, #c49890, #dfb6b2);
+    color: #1a1a1a;
+  }
+
+  /* 清湖：浅蓝绿灰渐变 */
+  body.theme-cool .nav-btn.active,
+  body.theme-cool .nav-group-btn.active {
+    background: linear-gradient(135deg, #b8d8e0, #cce8f0);
+    color: #2a4a5a;
+  }
+  body.theme-cool .pill.active {
+    background: linear-gradient(135deg, #b8d8e0, #cce8f0);
+    color: #2a4a5a;
+  }
+  body.theme-cool .add-btn {
+    background: linear-gradient(135deg, #b8d8e0, #cce8f0);
+    color: #2a4a5a;
+  }
+  body.theme-cool .add-btn:hover {
+    background: linear-gradient(135deg, #a8ccd8, #bcdce8);
+    color: #2a4a5a;
+  }
+  body.theme-cool .sub-btn.active {
+    background: linear-gradient(135deg, #cce8ee, #ddf0f4);
+    color: #2a4a5a;
+  }
+  body.theme-cool .mini-pill.active {
+    background: linear-gradient(135deg, #cce8ee, #ddf0f4);
+    color: #2a4a5a;
+  }
+
+  /* 自然系：浅蓝渐变 一级，浅玫粉 二级 */
+  body.theme-nature .nav-btn.active,
+  body.theme-nature .nav-group-btn.active,
+  body.theme-nature .pill.active,
+  body.theme-nature .add-btn {
+    background: linear-gradient(135deg, #7abece, #99cdd8) !important;
+    color: #fff !important;
+  }
+  body.theme-nature .add-btn:hover {
+    background: linear-gradient(135deg, #5aaabe, #7abece) !important;
+  }
+  body.theme-nature .sub-btn.active,
+  body.theme-nature .mini-pill.active {
+    background: linear-gradient(135deg, #e8a898, #f3c3b2) !important;
+    color: #657166;
+  }
+
+  /* 红绒：深砖红→玫瑰棕 */
+  body.theme-velvet .nav-btn.active,
+  body.theme-velvet .nav-group-btn.active,
+  body.theme-velvet .pill.active,
+  body.theme-velvet .add-btn {
+    background: linear-gradient(135deg, #55423d, #743c38) !important;
+    color: #fdf8f5;
+  }
+  body.theme-velvet .add-btn:hover {
+    background: linear-gradient(135deg, #3d2e2a, #55423d) !important;
+  }
+  body.theme-velvet .sub-btn.active,
+  body.theme-velvet .mini-pill.active {
+    background: linear-gradient(135deg, #904858, #a86569) !important;
+    color: #fdf8f5;
+  }
+
+  /* 暗夜：深背景专属覆盖（tab/pill已由变量控制，只覆盖非tab元素） */
+  body.theme-dark { background-color: #1a1a1a !important; color: #e8e8e8; }
+  body.theme-dark #mainTitle { color: #dfb6b2; }
+  body.theme-dark .add-btn { color: #1a1a1a; }
+  body.theme-dark .add-btn:hover { background: #fbe4d8; color: #1a1a1a; }
+  body.theme-dark .add-row input {
+    background: rgba(255,255,255,0.08); color: #e8e8e8; border-color: rgba(255,255,255,0.15);
+  }
+  body.theme-dark .add-row input::placeholder { color: #666; }
+  body.theme-dark .todo-card { background: rgba(255,255,255,0.28); }
+  body.theme-dark .todo-text { color: #fff; }
+  body.theme-dark .todo-toggle { color: #777; }
+  body.theme-dark .todo-check { border-color: #555; }
+  body.theme-dark .note-area {
+    background: rgba(255,255,255,0.06);
+    color: #cccccc;
+    border-color: rgba(255,255,255,0.12);
+  }
+
+  /* 各主题日历今日/选中色适配 */
+  body:not([class*="theme"]) .cal-cell.today { background: linear-gradient(135deg,#e8c870,#f8d794); color: #284139; }
+  body:not([class*="theme"]) .cal-cell.picked { background: #284139 !important; color: #fbfada !important; opacity:1; }
+  body.theme-warm .cal-cell.today { background: linear-gradient(135deg,#544840,#6b5c4e); color: #fff; }
+  body.theme-warm .cal-cell.picked { background: #3e342e !important; color: #fff !important; opacity:1; }
+  body.theme-dark .cal-cell.today { background: linear-gradient(135deg,#d4a8a4,#fbe4d8); color: #1a1a1a; }
+  body.theme-dark .cal-cell.picked { background: #555 !important; color: #fff !important; opacity:1; }
+  body.theme-cool .cal-cell.today { background: linear-gradient(135deg,#b8d8e0,#cce8f0); color: #2a4a5a; }
+  body.theme-cool .cal-cell.picked { background: #394c5c !important; color: #fff !important; opacity:1; }
+  body.theme-nature .cal-cell.today { background: linear-gradient(135deg,#7abece,#99cdd8); color: #fff; }
+  body.theme-nature .cal-cell.picked { background: #657166 !important; color: #fff !important; opacity:1; }
+  body.theme-velvet .cal-cell.today { background: linear-gradient(135deg,#55423d,#743c38); color: #fdf8f5; }
+  body.theme-velvet .cal-cell.picked { background: #3d2e2a !important; color: #fff !important; opacity:1; }
+
+  /* 暗夜 */
+  body.theme-dark {
+    --bg:        #1a1a1a;
+    --card:      rgba(68,68,68,0.75);
+    --tab-bg:    rgba(255,255,255,0.1);     /* 未选中：深灰底 */
+    --tab-fg:    #cccccc;                   /* 未选中：浅灰字 */
+    --tab-on-bg: #dfb6b2;                   /* 选中撞色：浅粉 */
+    --tab-on-fg: #1a1a1a;                   /* 选中字：深黑 */
+    --sub-bg:    rgba(255,255,255,0.07);
+    --sub-fg:    #999999;
+    --sub-on-bg: rgba(255,255,255,0.2);
+    --sub-on-fg: #ffffff;
+    --active1:   #dfb6b2;
+    --active2bg: rgba(255,255,255,0.2);
+    --active2fg: #ffffff;
+    --pill-on:   #dfb6b2;
+    --btn:       #dfb6b2;
+    --btn-h:     #fbe4d8;
+    --glow:      rgba(223,182,178,0.2);
+    --glow-b:    #dfb6b2;
+    --icon:      #888888;
+    --check:     #dfb6b2;
+  }
+
+  /* 清湖 — 薄荷蓝紫清新风 */
+  body.theme-cool {
+    --bg:        #f0f8fa;                   /* 极浅薄荷白 大背景 */
+    --card:      rgba(220,240,245,0.70);    /* 浅蓝绿 大色块，和背景有层次 */
+    --tab-bg:    rgba(255,255,255,0.80);
+    --tab-fg:    #4a5c7a;
+    --tab-on-bg: linear-gradient(135deg, #b8d8e0, #cce8f0); /* 浅蓝绿灰渐变 */
+    --tab-on-fg: #2a4a5a;                   /* 深蓝灰字 */
+    --sub-bg:    rgba(255,255,255,0.55);
+    --sub-fg:    #7a9ab8;
+    --sub-on-bg: linear-gradient(135deg, #cce8ee, #ddf0f4);
+    --sub-on-fg: #2a4a5a;
+    --active1:   #7ab8e8;
+    --active2bg: #b8d8f4;
+    --active2fg: #2a4a6a;
+    --pill-on:   #7ab8e8;
+    --btn:       #7ab8e8;
+    --btn-h:     #5aa0d8;
+    --glow:      rgba(168,216,224,0.35);
+    --glow-b:    #a8d8e0;
+    --icon:      #7ab8e8;
+    --check:     #a8d8e0;
+  }
+
+  /* 自然系 — 色卡1，背景用#FDE8D3奶桃 */
+  body.theme-nature {
+    --bg:        #fde8d3;                   /* #FDE8D3 奶桃 大背景 */
+    --card:      rgba(255,248,210,0.90);    /* 浅鹅黄 大色块 90%不透明 */
+    --tab-bg:    rgba(255,255,255,0.65);
+    --tab-fg:    #657166;
+    --tab-on-bg: #99cdd8;                   /* 浅蓝 一级撞色 */
+    --tab-on-fg: #ffffff;
+    --sub-bg:    transparent;
+    --sub-fg:    #657166;
+    --sub-on-bg: #f3c3b2;                   /* 浅玫粉 二级撞色 */
+    --sub-on-fg: #657166;
+    --active1:   #99cdd8;
+    --active2bg: #f3c3b2;
+    --active2fg: #657166;
+    --pill-on:   #99cdd8;
+    --btn:       #657166;
+    --btn-h:     #4e5850;
+    --glow:      rgba(153,205,216,0.28);
+    --glow-b:    #99cdd8;
+    --icon:      #657166;
+    --check:     #99cdd8;
+  }
+
+  /* 红绒 — 色卡4 */
+  body.theme-velvet {
+    --bg:        #bcb9a5;
+    --card:      rgba(188,185,165,0.55);
+    --tab-bg:    rgba(255,255,255,0.65);
+    --tab-fg:    #55423d;
+    --tab-on-bg: #743c38;
+    --tab-on-fg: #fdf8f5;
+    --sub-bg:    transparent;
+    --sub-fg:    #8a7060;
+    --sub-on-bg: #a86569;
+    --sub-on-fg: #fdf8f5;
+    --active1:   #743c38;
+    --active2bg: #a86569;
+    --active2fg: #fdf8f5;
+    --pill-on:   #743c38;
+    --btn:       #743c38;
+    --btn-h:     #55423d;
+    --glow:      rgba(116,60,56,0.25);
+    --glow-b:    #a86569;
+    --icon:      #743c38;
+    --check:     #a86569;
+  }
+
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    background: var(--bg) center/cover no-repeat fixed;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 40px 100px;
+    transition: background-color 0.4s;
+  }
+
+  /* ===== 视图模式 ===== */
+  body.mobile-view .app {
+    max-width: 420px;
+    flex-direction: column;
+  }
+  body.mobile-view .sidebar {
+    display: none;
+  }
+  .fortune-mobile-btn { display: none; }
+  body.mobile-view .fortune-mobile-btn { display: block; }
+
+  .app {
+    display: flex;
+    gap: 20px;
+    max-width: 860px;
+    width: 100%;
+    align-items: stretch;
+    transition: max-width 0.3s;
+  }
+
+  /* ===== 侧栏 ===== */
+  .sidebar {
+    width: 150px;
+    flex-shrink: 0;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 20px;
+    padding: 20px 0 12px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+  }
+
+  .nav-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: #999;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .nav-btn { background: transparent; color: var(--tab-fg); }
+  .nav-btn:hover { background: rgba(255,255,255,0.3); }
+  .nav-btn.active {
+    background: var(--tab-on-bg);
+    color: var(--tab-on-fg);
+    font-weight: 700;
+  }
+
+  .nav-group { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+  .nav-group.open { max-height: 300px; }
+
+  .nav-group-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: #999;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .nav-group-btn { background: transparent; color: var(--tab-fg); }
+  .nav-group-btn:hover { background: rgba(255,255,255,0.3); }
+  .nav-group-btn.active {
+    background: var(--tab-on-bg);
+    color: var(--tab-on-fg);
+    font-weight: 700;
+  }
+  .nav-group-btn .arrow { font-size: 10px; transition: transform 0.2s; }
+  .nav-group-btn .arrow.open { transform: rotate(90deg); }
+
+  .sub-btn {
+    display: block;
+    width: 100%;
+    padding: 7px 16px 7px 30px;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    color: #bbb;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sub-btn { background: transparent; color: var(--sub-fg); }
+  .sub-btn:hover { opacity: 0.85; }
+  .sub-btn.active {
+    background: var(--sub-on-bg);
+    color: var(--sub-on-fg);
+    border-radius: 8px;
+    margin: 2px 8px;
+    width: calc(100% - 16px);
+    padding-left: 22px;
+    font-weight: 500;
+  }
+
+  /* ===== 主区域 ===== */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== 主内容卡片 ===== */
+  .main-card {
+    flex: 1;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 20px;
+    padding: 20px 24px 20px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+  }
+
+  /* 顶部 */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: #333; }
+  .date-btn {
+    font-size: 13px; color: #888; cursor: pointer;
+    padding: 6px 12px; border-radius: 8px;
+    transition: background 0.15s; border: none;
+    background: rgba(255,255,255,0.55); font-family: inherit;
+  }
+  .date-btn:hover { background: rgba(255,255,255,0.9); color: #555; }
+
+  /* ===== 日历弹窗 ===== */
+  .cal-overlay { display: none; position: fixed; inset: 0; z-index: 200; }
+  .cal-overlay.show { display: block; }
+  .cal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.15); }
+  .cal-popup {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    background: #fff; border-radius: 20px;
+    padding: 22px 18px 18px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    width: 320px; z-index: 201;
+  }
+
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .cal-month-label { font-size: 15px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  .cal-month-label:hover { background: #f5f5f5; }
+  .cal-arrows { display: flex; gap: 4px; }
+  .cal-arrows button {
+    width: 28px; height: 28px; border: none; background: none;
+    font-size: 15px; cursor: pointer; border-radius: 6px; color: #888;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-arrows button:hover { background: #f0f0f0; }
+  .cal-wk { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; margin-bottom: 4px; }
+  .cal-wk span { font-size: 11px; color: #ccc; padding: 4px 0; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+  .cal-cell {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; border-radius: 50%; cursor: pointer;
+    transition: all 0.12s; position: relative; color: #444;
+  }
+  .cal-cell:hover { background: #f5f5f5; }
+  .cal-cell.other { color: #ddd; }
+  .cal-cell.today { background: var(--tab-on-bg); color: var(--tab-on-fg); font-weight: 600; }
+  .cal-cell.today:hover { opacity: 0.85; }
+  .cal-cell.picked { background: var(--active1); color: #fff; font-weight: 600; opacity: 0.85; }
+  .cal-cell.today.picked { background: var(--active1); color: #fff; opacity: 1; }
+  .cal-cell.dot::after {
+    content: ''; position: absolute; bottom: 3px;
+    width: 3px; height: 3px; border-radius: 50%; background: var(--tab-on-bg);
+  }
+  .cal-cell.today.dot::after { background: var(--tab-on-fg); }
+  .cal-foot {
+    display: flex; gap: 8px; margin-top: 14px;
+    padding-top: 12px; border-top: 1px solid #f0f0f0;
+  }
+  .cal-foot button {
+    padding: 6px 14px; border: none; border-radius: 8px;
+    font-size: 13px; cursor: pointer; background: #f0f0f0;
+    color: #888; font-family: inherit;
+  }
+  .cal-foot button:hover { background: #e5e5e5; }
+  .cal-foot button.ok { background: var(--active1); color: var(--tab-on-fg); }
+  .cal-foot button.ok:hover { opacity: 0.85; }
+
+  /* ===== 筛选标签 ===== */
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 16px; border: none; border-radius: 20px;
+    font-size: 13px; cursor: pointer;
+    background: var(--tab-bg);
+    color: var(--tab-fg); font-family: inherit; transition: all 0.15s;
+  }
+  .pill:hover { opacity: 0.85; }
+  .pill.active { background: var(--tab-on-bg); color: var(--tab-on-fg); font-weight: 700; }
+
+  .sub-row { display: none; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sub-row.show { display: flex; }
+  .mini-pill {
+    padding: 5px 12px; border: none; border-radius: 16px;
+    font-size: 12px; cursor: pointer;
+    background: var(--sub-bg); color: var(--sub-fg);
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mini-pill:hover { opacity: 0.85; }
+  .mini-pill.active { background: var(--sub-on-bg); color: var(--sub-on-fg); font-weight: 700; }
+
+  /* ===== 输入 ===== */
+  .add-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .add-row input {
+    flex: 1; padding: 12px 16px;
+    border: 1.5px solid rgba(0,0,0,0.08); border-radius: 12px;
+    font-size: 14px; background: rgba(255,255,255,0.8);
+    outline: none; font-family: inherit; transition: border-color 0.2s;
+  }
+  .add-row input:hover {
+    box-shadow: 0 0 0 3px var(--glow), 0 0 16px var(--glow);
+    border-color: var(--glow-b);
+  }
+  .add-row input:focus {
+    border-color: var(--glow-b);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--glow), 0 0 18px var(--glow);
+  }
+  .add-row input::placeholder { color: #ccc; }
+  .add-btn {
+    padding: 12px 26px; border: none; border-radius: 12px;
+    background: var(--btn); color: #fff; font-size: 16px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+    transition: background 0.2s; white-space: nowrap;
+  }
+  .add-btn:hover { background: var(--btn-h); }
+
+  /* ===== 任务列表 ===== */
+  .todo-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .todo-card {
+    background: rgba(255,255,255,0.6);
+    border-radius: 12px; overflow: hidden;
+    transition: all 0.15s;
+  }
+  .todo-card:hover { background: rgba(255,255,255,0.85); }
+  .todo-card.done { opacity: 0.35; }
+
+  .todo-row {
+    display: flex; align-items: center;
+    gap: 12px; padding: 14px 16px;
+  }
+
+  .todo-check {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid #ddd; background: transparent;
+    cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .todo-check:hover {
+    border-color: var(--glow-b);
+    box-shadow: 0 0 0 3px var(--glow), 0 0 12px var(--glow);
+  }
+  .todo-check.checked { background: var(--check); border-color: var(--check); }
+  .todo-check.checked:hover {
+    box-shadow: 0 0 0 3px var(--glow), 0 0 12px var(--glow);
+  }
+  .todo-check.checked::after { content: '✓'; color: #fff; font-size: 11px; }
+
+  .todo-text { flex: 1; font-size: 14px; color: #333; word-break: break-word; }
+  .done .todo-text { text-decoration: line-through; color: #bbb; }
+
+  .todo-toggle {
+    width: 22px; height: 22px; border: none; background: transparent;
+    color: #ccc; font-size: 18px; cursor: pointer; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: color 0.15s; line-height: 1;
+  }
+  .todo-toggle:hover { color: #888; }
+
+  .todo-detail { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+  .todo-detail.open { max-height: 200px; }
+  .todo-detail-inner {
+    padding: 0 16px 14px 48px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .note-area {
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px;
+    font-size: 13px; background: rgba(255,255,255,0.7);
+    outline: none; resize: none; min-height: 46px; color: #555;
+    font-family: inherit; transition: border-color 0.2s;
+  }
+  .note-area:hover {
+    box-shadow: 0 0 0 2px var(--glow), 0 0 14px var(--glow);
+    border-color: var(--glow-b);
+  }
+  .note-area:focus {
+    border-color: var(--glow-b);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--glow), 0 0 18px var(--glow);
+  }
+  .note-area::placeholder { color: #ccc; }
+
+  .progress-row { display: flex; align-items: center; gap: 10px; }
+  .progress-label { font-size: 12px; color: #bbb; white-space: nowrap; }
+  .progress-bar {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: rgba(0,0,0,0.1); outline: none; cursor: pointer;
+  }
+  .progress-bar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #555; cursor: pointer;
+  }
+  .progress-bar::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #555; cursor: pointer; border: none;
+  }
+  .progress-val { font-size: 12px; color: #bbb; min-width: 32px; text-align: right; }
+
+  .empty { text-align: center; padding: 50px 0; color: #bbb; font-size: 14px; }
+
+  /* ===== 裁剪提示弹窗 ===== */
+  .crop-toast {
+    display: none;
+    position: fixed;
+    bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: rgba(50,50,50,0.9);
+    color: #fff; padding: 12px 24px;
+    border-radius: 12px; font-size: 13px;
+    z-index: 300; white-space: nowrap;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transition: opacity 0.3s;
+  }
+  .crop-toast.show { display: block; }
+
+  /* ===== 右下角浮动工具栏 ===== */
+  .fab-group {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    z-index: 100;
+  }
+
+  .fab-btn {
+    position: relative;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 16px rgba(0,0,0,0.12);
+    transition: all 0.2s;
+  }
+  .fab-btn:hover {
+    background: #fff;
+    transform: scale(1.08);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.16);
+  }
+  .fab-btn .tip {
+    position: absolute;
+    right: 52px; top: 50%;
+    transform: translateY(-50%);
+    background: rgba(40,40,40,0.9);
+    color: #fff; font-size: 12px;
+    padding: 5px 10px; border-radius: 8px;
+    white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .fab-btn:hover .tip { opacity: 1; }
+
+  /* 隐藏文件输入 */
+  #bgInput { display: none; }
+
+  /* ===== 主题面板 ===== */
+  .theme-panel {
+    display: none;
+    position: fixed;
+    bottom: 140px; right: 32px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.13);
+    z-index: 100;
+    min-width: 160px;
+  }
+  .theme-panel.show { display: block; }
+  .theme-title {
+    font-size: 12px; color: #aaa;
+    margin-bottom: 10px; font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .theme-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .theme-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border: none; border-radius: 10px;
+    background: transparent; font-size: 13px; color: #666;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+    text-align: left;
+  }
+  .theme-item:hover { background: #f5f5f5; color: #333; }
+  .theme-item.active { background: #f0f0f0; color: #333; font-weight: 500; }
+  .theme-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .auto-theme-row {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #999; cursor: pointer;
+    padding: 4px 2px;
+  }
+  .auto-theme-row input { cursor: pointer; accent-color: var(--btn); }
+
+  /* ===== 保存为风格提示条 ===== */
+  .save-theme-bar {
+    display: none;
+    position: fixed;
+    bottom: 90px; right: 32px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #fff;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    align-items: center;
+    gap: 10px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .save-theme-bar.show { display: flex; }
+  .save-theme-bar button {
+    padding: 4px 14px; border: none; border-radius: 8px;
+    background: rgba(255,255,255,0.25); color: #fff;
+    font-size: 13px; cursor: pointer; font-weight: 600;
+    font-family: inherit; backdrop-filter: blur(8px);
+    text-shadow: none;
+  }
+  .save-theme-bar button:hover { background: rgba(255,255,255,0.4); }
+
+  /* 自定义主题渐变覆盖 */
+  body.custom-theme .nav-btn.active,
+  body.custom-theme .nav-group-btn.active,
+  body.custom-theme .pill.active,
+  body.custom-theme .add-btn {
+    background: linear-gradient(135deg, var(--btn-h), var(--btn)) !important;
+    color: var(--tab-on-fg) !important;
+    font-weight: 700 !important;
+  }
+  body.custom-theme .add-btn:hover {
+    background: linear-gradient(135deg, var(--btn-h), var(--btn)) !important;
+  }
+  body.custom-theme .sub-btn.active,
+  body.custom-theme .mini-pill.active {
+    background: linear-gradient(135deg, var(--active2bg-dark, var(--active2bg)), var(--active2bg)) !important;
+    color: var(--sub-on-fg) !important;
+    font-weight: 700 !important;
+  }
+  body.custom-theme .cal-cell.today { background: linear-gradient(135deg, var(--btn-h), var(--btn)); color: var(--tab-on-fg); }
+  body.custom-theme .cal-cell.picked { background: var(--active1) !important; color: var(--tab-on-fg) !important; opacity:1; }
+
+  /* 响应式基础 */
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 100px; }
+    .fab-group { bottom: 20px; right: 16px; }
+    .save-theme-bar { bottom: 78px; right: 16px; }
+  }
+
+  /* ===== 运势弹窗 ===== */
+  .fortune-overlay { display: none; position: fixed; inset: 0; z-index: 250; }
+  .fortune-overlay.show { display: block; }
+  .fortune-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.25); }
+  .fortune-popup {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(0.92);
+    background: #fff; border-radius: 24px;
+    padding: 28px 22px 24px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.15);
+    width: 360px; max-width: 92vw; z-index: 251;
+    animation: fortuneIn 0.35s ease forwards;
+    max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes fortuneIn {
+    from { opacity: 0; transform: translate(-50%,-50%) scale(0.92); }
+    to { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  }
+  @keyframes shakeLot {
+    0%   { transform: rotate(0deg) scale(1); }
+    15%  { transform: rotate(-8deg) scale(1.08); }
+    30%  { transform: rotate(8deg) scale(1.08); }
+    45%  { transform: rotate(-6deg) scale(1.05); }
+    60%  { transform: rotate(6deg) scale(1.05); }
+    75%  { transform: rotate(-3deg) scale(1.02); }
+    90%  { transform: rotate(3deg) scale(1.02); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+  @keyframes flipCard {
+    0%   { transform: rotateY(0deg); opacity:1; }
+    40%  { transform: rotateY(90deg); opacity:0.3; }
+    60%  { transform: rotateY(90deg); opacity:0.3; }
+    100% { transform: rotateY(0deg); opacity:1; }
+  }
+  @keyframes resultFadeIn {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .fortune-draw-btn.shaking { animation: shakeLot 0.7s ease; }
+  .tarot-symbol.flipping { animation: flipCard 0.7s ease; }
+  .fortune-result.appearing, .tarot-card.appearing { animation: resultFadeIn 0.4s ease forwards; }
+
+  .fortune-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; padding-bottom: 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .fortune-title {
+    font-size: 20px; font-weight: 700; color: #5a3e28;
+    font-family: "PingFang SC", "STKaiti", "KaiTi", serif;
+    letter-spacing: 0.12em;
+  }
+  .fortune-close {
+    width: 30px; height: 30px; border: none; background: #f5f0eb;
+    border-radius: 50%; font-size: 16px; cursor: pointer;
+    color: #888; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .fortune-close:hover { background: #e8e0d5; color: #555; }
+
+  .fortune-tabs {
+    display: flex; gap: 8px; margin-bottom: 20px;
+  }
+  .fortune-tab {
+    flex: 1; padding: 10px 12px; border: none; border-radius: 12px;
+    font-size: 14px; cursor: pointer; font-family: inherit;
+    background: var(--tab-bg); color: var(--tab-fg);
+    transition: all 0.2s; text-align: center;
+  }
+  .fortune-tab:hover { opacity: 0.85; }
+  .fortune-tab.active {
+    background: var(--tab-on-bg); color: var(--tab-on-fg);
+    font-weight: 700;
+  }
+
+  #fortuneContent { min-height: 120px; }
+
+  .fortune-draw-area {
+    text-align: center; padding: 24px 0;
+  }
+  .fortune-draw-btn {
+    padding: 14px 40px; border: 2px solid var(--active1);
+    border-radius: 16px; background: transparent; color: var(--active1);
+    font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: all 0.2s; letter-spacing: 0.08em;
+  }
+  .fortune-draw-btn:hover {
+    background: var(--active1); color: var(--tab-on-fg);
+  }
+  .fortune-draw-btn:disabled {
+    opacity: 0.5; cursor: not-allowed;
+    background: transparent !important;
+  }
+
+  .fortune-result {
+    background: linear-gradient(135deg, #faf6f0, #f5ede3);
+    border-radius: 16px; padding: 24px 20px;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  .fortune-level {
+    font-size: 22px; font-weight: 800; text-align: center;
+    margin-bottom: 6px; letter-spacing: 0.15em;
+  }
+  .fortune-level.大吉 { color: #c41a1a; }
+  .fortune-level.中吉 { color: #e88a2a; }
+  .fortune-level.平 { color: #8a7a5a; }
+  .fortune-level.小凶 { color: #6a6a7a; }
+  .fortune-level.大凶 { color: #4a4a5a; }
+
+  .fortune-poem {
+    font-size: 15px; color: #5a4a3a; text-align: center;
+    font-family: "STKaiti", "KaiTi", "SimSun", serif;
+    font-style: italic; margin-bottom: 14px;
+    letter-spacing: 0.06em; line-height: 1.6;
+  }
+  .fortune-divider {
+    border: none; border-top: 1px dashed rgba(0,0,0,0.1);
+    margin: 14px 0;
+  }
+  .fortune-jie {
+    font-size: 13px; color: #7a6a5a; text-align: center;
+    font-family: "STKaiti", "KaiTi", "SimSun", serif;
+    margin-bottom: 16px; line-height: 1.8; letter-spacing: 0.04em;
+  }
+  .fortune-jie-label {
+    font-weight: 700; color: #5a4a3a;
+  }
+  .fortune-advice {
+    margin-top: 10px; font-size: 13px; color: var(--active1,#284139);
+    font-weight: 600; letter-spacing: 0.04em;
+  }
+  .fortune-locked {
+    text-align: center; font-size: 12px; color: #bbb;
+    margin-top: 14px; letter-spacing: 0.06em;
+  }
+
+  .tarot-img-wrap {
+    display: flex; justify-content: center; margin: 8px 0 12px;
+    transition: transform 0.3s;
+  }
+  .tarot-img-wrap.reversed { transform: rotate(180deg); }
+  .tarot-real-img {
+    width: 140px; height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    display: block;
+  }
+  .tarot-card-face {
+    display: flex; flex-direction: column; align-items: center;
+    margin: 12px auto 8px;
+    width: 140px;
+    background: linear-gradient(160deg, #fdf8f0 60%, #f5e8d0 100%);
+    border-radius: 12px;
+    border: 1.5px solid #c4a87a;
+    box-shadow: 0 6px 24px rgba(100,70,20,0.13);
+    padding: 18px 12px 14px;
+    position: relative;
+    transition: transform 0.4s ease;
+  }
+  .tarot-card-face.reversed { transform: rotate(180deg); }
+  .tarot-card-face.reversed .tc-numeral,
+  .tarot-card-face.reversed .tc-deco,
+  .tarot-card-face.reversed .tc-name,
+  .tarot-card-face.reversed .tc-en { transform: rotate(180deg); }
+  .tarot-card-face .tc-numeral {
+    font-size: 11px; letter-spacing: 3px; color: #a07840;
+    font-family: serif; margin-bottom: 10px;
+  }
+  .tarot-card-face .tc-deco {
+    font-size: 32px; margin: 6px 0 10px; line-height: 1;
+  }
+  .tarot-card-face .tc-name {
+    font-size: 15px; font-weight: 700; color: #3a2a10;
+    font-family: serif; letter-spacing: 2px; margin-bottom: 4px;
+  }
+  .tarot-card-face .tc-en {
+    font-size: 9px; color: #b09060; letter-spacing: 1.5px;
+    font-family: serif; text-transform: uppercase;
+  }
+  .tarot-card-face::before, .tarot-card-face::after {
+    content: ''; position: absolute;
+    border: 1px solid #e8c87a; border-radius: 9px;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    pointer-events: none;
+  }
+  .tarot-rev-label {
+    font-size: 12px; color: #5a6a8a;
+    font-weight: 700; margin-top: 8px; letter-spacing: 0.06em;
+  }
+  .fortune-yiji { display: flex; gap: 16px; }
+  .fortune-yi, .fortune-ji {
+    flex: 1; padding: 10px 12px; border-radius: 10px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .fortune-yi {
+    background: rgba(76,145,65,0.08);
+    border: 1px solid rgba(76,145,65,0.15);
+  }
+  .fortune-ji {
+    background: rgba(120,120,140,0.08);
+    border: 1px solid rgba(120,120,140,0.15);
+  }
+  .fortune-yi-label, .fortune-ji-label {
+    font-weight: 700; margin-bottom: 4px; font-size: 12px;
+  }
+  .fortune-yi-label { color: #4a9a3a; }
+  .fortune-ji-label { color: #7a7a8a; }
+
+  .tarot-card {
+    text-align: center; padding: 20px 0;
+  }
+  .tarot-symbol {
+    font-size: 52px; margin-bottom: 8px; line-height: 1.2;
+  }
+  .tarot-name {
+    font-size: 18px; font-weight: 700; color: #4a3a2a;
+    margin-bottom: 6px; letter-spacing: 0.06em;
+    font-family: "PingFang SC", serif;
+  }
+  .tarot-pos {
+    font-size: 14px; margin-bottom: 14px;
+    font-weight: 600; letter-spacing: 0.04em;
+  }
+  .tarot-pos.upright { color: #c41a1a; }
+  .tarot-pos.reversed { color: #5a6a8a; }
+  .tarot-meaning {
+    font-size: 15px; color: #5a4a3a;
+    font-family: "STKaiti", "KaiTi", serif;
+    margin-bottom: 14px; font-style: italic;
+  }
+  .tarot-advice {
+    font-size: 13px; color: #7a6a5a;
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(0,0,0,0.03); line-height: 1.9;
+    text-align: left;
+  }
+  .tarot-blocks {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-top: 12px; text-align: left;
+  }
+  .tarot-block {
+    background: rgba(0,0,0,0.03); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; line-height: 1.6;
+    display: flex; gap: 6px; align-items: flex-start;
+  }
+  .tarot-block-label {
+    font-weight: 700; color: var(--active1,#284139);
+    white-space: nowrap; min-width: 2.5em; flex-shrink: 0;
+  }
+  .tarot-block-content { color: #5a4a3a; }
+  .tarot-block-plain { color: #7a6a5a; }
+
+  body.theme-dark .fortune-popup {
+    background: #2a2a2a; color: #e8e8e8;
+  }
+  body.theme-dark .fortune-title { color: #dfb6b2; }
+  body.theme-dark .fortune-close { background: #3a3a3a; color: #aaa; }
+  body.theme-dark .fortune-result {
+    background: linear-gradient(135deg, #333, #2a2a28);
+    border-color: rgba(255,255,255,0.05);
+  }
+  body.theme-dark .fortune-poem { color: #ccc; }
+  body.theme-dark .tarot-name { color: #ddd; }
+  body.theme-dark .tarot-meaning { color: #bbb; }
+  body.theme-dark .tarot-advice {
+    background: rgba(255,255,255,0.05); color: #aaa;
+  }
+  body.theme-dark .fortune-yi {
+    background: rgba(76,145,65,0.12);
+    border-color: rgba(76,145,65,0.2);
+  }
+  body.theme-dark .fortune-ji {
+    background: rgba(120,120,140,0.12);
+    border-color: rgba(120,120,140,0.2);
+  }
+  body.theme-dark .fortune-divider { border-color: rgba(255,255,255,0.08); }
+</style>
+</head>
+<body id="body">
+
+<div class="app" id="app">
+  <!-- 侧栏 -->
+  <div class="sidebar" id="sidebar"></div>
+
+  <!-- 主区域 -->
+  <div class="main">
+    <div class="main-card">
+      <!-- 顶部 -->
+      <div class="header">
+        <h1 id="mainTitle">待办清单</h1>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="date-btn fortune-mobile-btn" onclick="openFortune()">✦ 运势</button>
+          <button class="date-btn" onclick="toggleCal()">📅 选日期</button>
+        </div>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="filter-row" id="filterRow"></div>
+      <div class="sub-row" id="subRow"></div>
+
+      <!-- 添加 -->
+      <div class="add-row">
+        <input type="text" id="todoInput" placeholder="添加新任务…" />
+        <button class="add-btn" id="addBtn">添加</button>
+      </div>
+
+      <!-- 列表 -->
+      <div class="todo-list" id="todoList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 日历弹窗 -->
+<div class="cal-overlay" id="calOverlay">
+  <div class="cal-backdrop" onclick="toggleCal()"></div>
+  <div class="cal-popup" id="calPopup"></div>
+</div>
+
+<!-- 运势弹窗 -->
+<div class="fortune-overlay" id="fortuneOverlay">
+  <div class="fortune-backdrop" onclick="closeFortune()"></div>
+  <div class="fortune-popup" id="fortunePopup">
+    <div class="fortune-header">
+      <span class="fortune-title">✦ 今日运势</span>
+      <button class="fortune-close" onclick="closeFortune()">✕</button>
+    </div>
+    <div class="fortune-tabs" id="fortuneTabs">
+      <button class="fortune-tab active" onclick="switchFortuneTab('lottery')">🎐 抽签</button>
+      <button class="fortune-tab" onclick="switchFortuneTab('tarot')">🃏 塔罗</button>
+    </div>
+    <div id="fortuneContent"></div>
+  </div>
+</div>
+
+<!-- 裁剪提示 -->
+<div class="crop-toast" id="cropToast">📐 建议按当前窗口比例裁剪图片，效果最佳！</div>
+
+<!-- 隐藏文件输入 -->
+<input type="file" id="bgInput" accept="image/*" onchange="onBgUpload(event)" />
+
+<!-- 主题选择面板 -->
+<div class="theme-panel" id="themePanel">
+  <div class="theme-title">色彩风格</div>
+  <div class="theme-list">
+    <button class="theme-item active" data-theme="" onclick="setTheme(this,'')">
+      <span class="theme-dot" style="background:linear-gradient(135deg,#f0f2e4 35%,#284139 35%,#284139 65%,#f8d794 65%)"></span>翡翠林
+    </button>
+    <button class="theme-item" data-theme="warm" onclick="setTheme(this,'warm')">
+      <span class="theme-dot" style="background:linear-gradient(135deg,#f2ede4 50%,#6b5c4e 50%)"></span>暖米
+    </button>
+    <button class="theme-item" data-theme="dark" onclick="setTheme(this,'dark')">
+      <span class="theme-dot" style="background:linear-gradient(135deg,#2b124c 50%,#dfb6b2 50%)"></span>暗夜
+    </button>
+    <button class="theme-item" data-theme="cool" onclick="setTheme(this,'cool')">
+      <span class="theme-dot" style="background:linear-gradient(135deg,#e0f0f2 50%,#7ab8e8 50%)"></span>清湖
+    </button>
+    <button class="theme-item" data-theme="nature" onclick="setTheme(this,'nature')">
+      <span class="theme-dot" style="background:linear-gradient(135deg,#fde8d3 50%,#99cdd8 50%)"></span>自然
+    </button>
+    <button class="theme-item" data-theme="velvet" onclick="setTheme(this,'velvet')">
+      <span class="theme-dot" style="background:linear-gradient(135deg,#bcb9a5 50%,#743c38 50%)"></span>红绒
+    </button>
+  </div>
+  <label class="auto-theme-row">
+    <input type="checkbox" id="autoThemeCheck" checked />
+    <span>上传背景时自动适配风格</span>
+  </label>
+</div>
+
+<!-- 保存为风格提示条 -->
+<div class="save-theme-bar" id="saveThemeBar">
+  ✨ 已自动适配风格
+  <button onclick="saveCustomTheme()">保存</button>
+</div>
+
+<!-- 右下角浮动工具栏 -->
+<div class="fab-group">
+  <!-- 主题切换 -->
+  <button class="fab-btn" onclick="toggleThemePanel()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 调色板外形 -->
+      <path d="M12 2C6.48 2 2 6.48 2 12c0 5.52 4.48 10 10 10 1.1 0 2-.9 2-2 0-.53-.2-1-.53-1.37-.32-.36-.52-.84-.52-1.38 0-1.1.9-2 2-2h2.36C19.7 15.25 22 13.76 22 12c0-5.52-4.48-10-10-10z"/>
+      <!-- 颜料点 -->
+      <circle cx="6.5"  cy="11.5" r="1.2" fill="var(--icon)" stroke="none"/>
+      <circle cx="9"    cy="7"    r="1.2" fill="var(--icon)" stroke="none"/>
+      <circle cx="14"   cy="6.5"  r="1.2" fill="var(--icon)" stroke="none"/>
+      <circle cx="17.5" cy="10"   r="1.2" fill="var(--icon)" stroke="none"/>
+    </svg>
+    <span class="tip">切换色彩风格</span>
+  </button>
+  <!-- 视图切换 -->
+  <button class="fab-btn" id="viewToggleBtn" onclick="toggleView()">
+    <svg id="viewIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="3" width="20" height="13" rx="2"/>
+      <line x1="8" y1="21" x2="16" y2="21"/>
+      <line x1="12" y1="16" x2="12" y2="21"/>
+    </svg>
+    <span class="tip" id="viewTip">切换为手机视图</span>
+  </button>
+  <!-- 上传背景 -->
+  <button class="fab-btn" onclick="document.getElementById('bgInput').click()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5" fill="var(--icon)" stroke="none"/>
+      <polyline points="21,15 16,10 5,21"/>
+    </svg>
+    <span class="tip">上传背景图</span>
+  </button>
+</div>
+
+<script>
+window.addEventListener('error', function(e){ window._initError = e.message + ' at line ' + e.lineno; });
+const SK = 'todo_v3';
+let todos = JSON.parse(localStorage.getItem(SK) || '[]');
+if (!todos.length) {
+  const old = JSON.parse(localStorage.getItem('todo_list_data') || '[]');
+  if (old.length) { todos = old; localStorage.setItem(SK, JSON.stringify(todos)); }
+}
+
+let filterType = 'today';
+let filterVal = null;
+let subOpen = '';
+let expandedSet = new Set();
+let calOpen = false, calY, calM;
+let isMobile = false;
+
+const WD = ['周一','周二','周三','周四','周五','周六','周日'];
+
+function todayStr() { const d=new Date(); return `${d.getFullYear()}-${S(d.getMonth()+1)}-${S(d.getDate())}`; }
+function S(n) { return String(n).padStart(2,'0'); }
+function fmtDate(s) { const [y,m,d]=s.split('-'); return `${+m}月${+d}日`; }
+function fmtMonth(ym) { const [y,m]=ym.split('-'); return `${y}年${+m}月`; }
+function fmt(d) { return `${d.getFullYear()}-${S(d.getMonth()+1)}-${S(d.getDate())}`; }
+
+function weekDates() {
+  const d=new Date(), dow=d.getDay()||7, s=new Date(d);
+  s.setDate(d.getDate()-dow+1);
+  return Array.from({length:7},(_,i)=>{ const x=new Date(s); x.setDate(s.getDate()+i); return fmt(x); });
+}
+function monthRange(ym) {
+  const [y,m]=ym.split('-').map(Number), last=new Date(y,m,0).getDate();
+  return { s:`${y}-${S(m)}-01`, e:`${y}-${S(m)}-${last}` };
+}
+function inR(ds,s,e) { return ds>=s && ds<=e; }
+function taskMonths() {
+  const set=new Set();
+  todos.forEach(t=>{ const p=t.date.split('-'); set.add(p[0]+'-'+p[1]); });
+  return [...set].sort().reverse();
+}
+
+function autoRollover() {
+  const t=todayStr(); let c=false;
+  todos.forEach(x=>{ if(!x.done&&x.date<t){ x.date=t; c=true; } });
+  if(c) save();
+}
+function save() { localStorage.setItem(SK, JSON.stringify(todos)); }
+
+function getFiltered() {
+  if(filterType==='all') return todos;
+  if(filterType==='today') return todos.filter(t=>t.date===todayStr());
+  if(filterType==='week') { const wd=weekDates(); return todos.filter(t=>wd.includes(t.date)); }
+  if(filterType==='month') { const{s,e}=monthRange(todayStr().slice(0,7)); return todos.filter(t=>inR(t.date,s,e)); }
+  if(filterType==='date') return todos.filter(t=>t.date===filterVal);
+  if(filterType==='ymonth') { const{s,e}=monthRange(filterVal); return todos.filter(t=>inR(t.date,s,e)); }
+  return todos;
+}
+
+function getTitle() {
+  if(filterType==='all') return '待办清单';  // 全部 → 显示"待办清单"
+  if(filterType==='today') return '今天';
+  if(filterType==='week') return '本周';
+  if(filterType==='month') return '本月';
+  if(filterType==='date') return fmtDate(filterVal) + '待办';
+  if(filterType==='ymonth') return fmtMonth(filterVal);
+  return '待办清单';
+}
+
+function setFilter(type, val) {
+  filterType = type; filterVal = val||null;
+  if(type!=='week'&&type!=='date') subOpen='';
+  if(type!=='month'&&type!=='ymonth') { /* keep */ }
+  render();
+}
+
+// ---- 侧栏 ----
+function renderSidebar() {
+  const t=todayStr(), wd=weekDates(), {s,e}=monthRange(t.slice(0,7));
+  const cnt = {
+    all: todos.length,
+    today: todos.filter(x=>x.date===t).length,
+    week: todos.filter(x=>wd.includes(x.date)).length,
+    month: todos.filter(x=>inR(x.date,s,e)).length,
+  };
+  let h='';
+  h+=`<button class="nav-btn ${filterType==='all'?'active':''}" onclick="setFilter('all')">全部 (${cnt.all})</button>`;
+  h+=`<button class="nav-btn ${filterType==='today'?'active':''}" onclick="setFilter('today')">今天 (${cnt.today})</button>`;
+
+  const wAct = filterType==='week' || (filterType==='date' && wd.includes(filterVal));
+  h+=`<button class="nav-group-btn ${wAct?'active':''}" onclick="toggleSub('week')">周度 (${cnt.week}) <span class="arrow ${subOpen==='week'?'open':''}">▶</span></button>`;
+  h+=`<div class="nav-group ${subOpen==='week'?'open':''}">`;
+  wd.forEach((d,i)=>{
+    const c=todos.filter(x=>x.date===d).length;
+    const a=filterType==='date'&&filterVal===d;
+    h+=`<button class="sub-btn ${a?'active':''}" onclick="setFilter('date','${d}')">${WD[i]}${c?' ('+c+')':''}</button>`;
+  });
+  h+=`</div>`;
+
+  const mAct = filterType==='month'||filterType==='ymonth';
+  h+=`<button class="nav-group-btn ${mAct?'active':''}" onclick="toggleSub('month')">月度 (${cnt.month}) <span class="arrow ${subOpen==='month'?'open':''}">▶</span></button>`;
+  h+=`<div class="nav-group ${subOpen==='month'?'open':''}">`;
+  taskMonths().forEach(ym=>{
+    const {s:ms,e:me}=monthRange(ym);
+    const c=todos.filter(x=>inR(x.date,ms,me)).length;
+    const a=filterType==='ymonth'&&filterVal===ym;
+    h+=`<button class="sub-btn ${a?'active':''}" onclick="setFilter('ymonth','${ym}')">${fmtMonth(ym)}${c?' ('+c+')':''}</button>`;
+  });
+  h+=`</div>`;
+
+  h+=`<button class="nav-btn" onclick="openFortune()" style="margin-top:auto">✦ 今日运势</button>`;
+
+  document.getElementById('sidebar').innerHTML = h;
+}
+function toggleSub(type) { subOpen=subOpen===type?'':type; renderSidebar(); }
+
+// ---- 筛选标签 ----
+function renderFilters() {
+  const t=todayStr(), wd=weekDates(), {s,e}=monthRange(t.slice(0,7));
+  const cnt = {
+    all: todos.length,
+    today: todos.filter(x=>x.date===t).length,
+    week: todos.filter(x=>wd.includes(x.date)).length,
+    month: todos.filter(x=>inR(x.date,s,e)).length,
+  };
+  document.getElementById('filterRow').innerHTML=`
+    <button class="pill ${filterType==='all'?'active':''}" onclick="setFilter('all')">全部 (${cnt.all})</button>
+    <button class="pill ${filterType==='today'?'active':''}" onclick="setFilter('today')">今天 (${cnt.today})</button>
+    <button class="pill ${filterType==='week'||filterType==='date'?'active':''}" onclick="showSub('week')">本周 (${cnt.week})</button>
+    <button class="pill ${filterType==='month'||filterType==='ymonth'?'active':''}" onclick="showSub('month')">本月 (${cnt.month})</button>
+  `;
+  const sub = document.getElementById('subRow');
+  if(subOpen==='week') {
+    sub.innerHTML=wd.map((d,i)=>{
+      const c=todos.filter(x=>x.date===d).length;
+      const a=filterType==='date'&&filterVal===d;
+      return `<button class="mini-pill ${a?'active':''}" onclick="setFilter('date','${d}')">${WD[i]}${c?' ('+c+')':''}</button>`;
+    }).join('');
+    sub.classList.add('show');
+  } else if(subOpen==='month') {
+    sub.innerHTML=taskMonths().map(ym=>{
+      const {s:ms,e:me}=monthRange(ym);
+      const c=todos.filter(x=>inR(x.date,ms,me)).length;
+      const a=filterType==='ymonth'&&filterVal===ym;
+      return `<button class="mini-pill ${a?'active':''}" onclick="setFilter('ymonth','${ym}')">${fmtMonth(ym)}${c?' ('+c+')':''}</button>`;
+    }).join('');
+    sub.classList.add('show');
+  } else {
+    sub.classList.remove('show');
+  }
+}
+function showSub(type) { subOpen=subOpen===type?'':type; renderFilters(); }
+
+// ---- 渲染 ----
+function render() {
+  renderSidebar();
+  renderFilters();
+  document.getElementById('mainTitle').textContent = getTitle();
+  const filtered = getFiltered();
+  const list = document.getElementById('todoList');
+  if(!filtered.length){ list.innerHTML='<div class="empty">暂无待办事项</div>'; return; }
+  list.innerHTML = filtered.map(t=>{
+    const i=todos.indexOf(t), open=expandedSet.has(i), p=t.progress??0;
+    return `<div class="todo-card ${t.done?'done':''}">
+      <div class="todo-row">
+        <div class="todo-check ${t.done?'checked':''}" onclick="toggle(${i})"></div>
+        <span class="todo-text">${esc(t.text)}</span>
+        <button class="todo-toggle" onclick="toggleExpand(${i})">${open?'−':'+'}</button>
+      </div>
+      <div class="todo-detail ${open?'open':''}">
+        <div class="todo-detail-inner">
+          <textarea class="note-area" placeholder="写备注…" oninput="saveNote(${i},this.value)">${esc(t.note||'')}</textarea>
+          <div class="progress-row">
+            <span class="progress-label">进度</span>
+            <input type="range" class="progress-bar" min="0" max="100" value="${p}" oninput="saveProgress(${i},this.value)"/>
+            <span class="progress-val" id="pv-${i}">${p}%</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// ---- 操作 ----
+function addItem() {
+  const inp=document.getElementById('todoInput'), text=inp.value.trim();
+  if(!text) return;
+  const date=(filterType==='date')?filterVal:todayStr();
+  todos.push({text,done:false,date,note:'',progress:0});
+  inp.value=''; save(); render();
+}
+function toggle(i) { todos[i].done=!todos[i].done; if(todos[i].done) todos[i].progress=100; save(); render(); }
+function toggleExpand(i) { expandedSet.has(i)?expandedSet.delete(i):expandedSet.add(i); render(); }
+function saveNote(i,v) { todos[i].note=v; save(); }
+function saveProgress(i,v) { todos[i].progress=+v; document.getElementById('pv-'+i).textContent=v+'%'; save(); }
+
+// ---- 日历 ----
+function toggleCal() {
+  calOpen=!calOpen;
+  const ov=document.getElementById('calOverlay');
+  if(calOpen){
+    const d=new Date(); calY=d.getFullYear(); calM=d.getMonth();
+    ov.classList.add('show');
+    renderCal();
+    // 电脑视图：定位在主内容卡片中央
+    if(!isMobile) {
+      const card = document.querySelector('.main-card');
+      const popup = document.getElementById('calPopup');
+      if(card && popup) {
+        const r = card.getBoundingClientRect();
+        popup.style.position = 'fixed';
+        popup.style.top = (r.top + r.height/2) + 'px';
+        popup.style.left = (r.left + r.width/2) + 'px';
+        popup.style.transform = 'translate(-50%, -50%)';
+      }
+    } else {
+      const popup = document.getElementById('calPopup');
+      popup.style.position = 'absolute';
+      popup.style.top = '50%';
+      popup.style.left = '50%';
+      popup.style.transform = 'translate(-50%, -50%)';
+    }
+  } else ov.classList.remove('show');
+}
+function renderCal() {
+  const panel=document.getElementById('calPopup');
+  const t=todayStr();
+  const mn=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const fd=new Date(calY,calM,1).getDay(), dim=new Date(calY,calM+1,0).getDate(), pd=new Date(calY,calM,0).getDate();
+  const taskDates=new Set(); todos.forEach(x=>taskDates.add(x.date));
+  let h=`<div class="cal-head"><span class="cal-month-label">${calY}年${mn[calM]}</span><div class="cal-arrows"><button onclick="calPrev()">‹</button><button onclick="calNext()">›</button></div></div>`;
+  h+='<div class="cal-wk">'; ['日','一','二','三','四','五','六'].forEach(d=>{h+=`<span>${d}</span>`;}); h+='</div>';
+  h+='<div class="cal-grid">';
+  for(let i=fd-1;i>=0;i--) h+=`<div class="cal-cell other">${pd-i}</div>`;
+  for(let d=1;d<=dim;d++) {
+    const ds=`${calY}-${S(calM+1)}-${S(d)}`;
+    let c='cal-cell';
+    if(ds===t) c+=' today';
+    if(filterType==='date'&&filterVal===ds) c+=' picked';
+    if(taskDates.has(ds)) c+=' dot';
+    h+=`<div class="${c}" onclick="calPick('${ds}')">${d}</div>`;
+  }
+  const rem=(fd+dim)%7; if(rem) for(let d=1;d<=7-rem;d++) h+=`<div class="cal-cell other">${d}</div>`;
+  h+=`</div><div class="cal-foot"><button onclick="calPick('${t}');toggleCal()">今天</button><button class="ok" onclick="toggleCal()">关闭</button></div>`;
+  panel.innerHTML=h;
+}
+function calPrev() { calM--; if(calM<0){calM=11;calY--;} renderCal(); }
+function calNext() { calM++; if(calM>11){calM=0;calY++;} renderCal(); }
+function calPick(ds) { setFilter('date',ds); toggleCal(); }
+
+// ---- 主题切换 ----
+let themePanelOpen = false;
+function toggleThemePanel() {
+  themePanelOpen = !themePanelOpen;
+  document.getElementById('themePanel').classList.toggle('show', themePanelOpen);
+}
+document.addEventListener('click', e => {
+  if(themePanelOpen && !e.target.closest('.theme-panel') && !e.target.closest('.fab-btn')) {
+    themePanelOpen = false;
+    document.getElementById('themePanel').classList.remove('show');
+  }
+});
+
+function setTheme(btn, theme) {
+  document.querySelectorAll('.theme-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const body = document.getElementById('body');
+  body.className = body.className.replace(/theme-\S+/g, '').trim().replace(/\bcustom-theme\b/, '').trim();
+  if(theme) body.classList.add('theme-' + theme);
+  // 清除自定义变量
+  ['--bg','--card','--tab-bg','--tab-fg','--tab-on-bg','--tab-on-fg',
+   '--sub-bg','--sub-fg','--sub-on-bg','--sub-on-fg','--active1',
+   '--active2bg','--active2fg','--pill-on','--btn','--btn-h',
+   '--active2bg-dark','--glow','--glow-b','--icon','--check'].forEach(v => body.style.removeProperty(v));
+  localStorage.setItem('todo_theme', theme);
+}
+
+// 颜色分析 → 自动匹配主题
+function detectTheme(imgEl) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 50;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, 50, 50);
+  const d = ctx.getImageData(0,0,50,50).data;
+  let r=0,g=0,b=0,n=0;
+  for(let i=0;i<d.length;i+=16){ r+=d[i];g+=d[i+1];b+=d[i+2];n++; }
+  r=r/n; g=g/n; b=b/n;
+  // 简单色相判断
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0;
+  if(max===r) h=(g-b)/(max-min);
+  else if(max===g) h=2+(b-r)/(max-min);
+  else h=4+(r-g)/(max-min);
+  h = ((h*60)+360)%360;
+  const s = max===0?0:(max-min)/max;
+  // 低饱和 → 暖米；按色相分
+  if(h>=80&&h<160) return '';            // 绿 → 自然
+  if(h>=200&&h<260) return 'cool';       // 蓝 → 蓝调
+  if(h>=260&&h<320) return 'dark';       // 紫 → 暗夜
+  if(h>=320||h<30) return 'velvet';      // 红/棕 → 红绒
+  return '';  // 其他 → 自然
+}
+
+// ---- 视图切换 ----
+const ICON_DESKTOP = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a0907e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="16" x2="12" y2="21"/></svg>`;
+const ICON_MOBILE = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a0907e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="#a0907e" stroke="none"/></svg>`;
+
+function toggleView() {
+  isMobile = !isMobile;
+  document.getElementById('body').classList.toggle('mobile-view', isMobile);
+  document.getElementById('viewIcon').innerHTML = isMobile ? ICON_MOBILE : ICON_DESKTOP;
+  document.getElementById('viewTip').textContent = isMobile ? '切换为电脑视图' : '切换为手机视图';
+}
+
+// ---- 颜色工具 ----
+function hexToRgb(hex) {
+  hex = hex.replace('#', '');
+  if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  return [parseInt(hex.substr(0,2),16), parseInt(hex.substr(2,2),16), parseInt(hex.substr(4,2),16)];
+}
+function rgbToHex(r,g,b) {
+  return '#' + [r,g,b].map(x => Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+}
+function rgbToHsl(r,g,b) {
+  r/=255; g/=255; b/=255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+  let h,s,l=(mx+mn)/2;
+  if(mx===mn){ h=s=0; }
+  else {
+    const d=mx-mn;
+    s = l>0.5 ? d/(2-mx-mn) : d/(mx+mn);
+    if(mx===r) h=((g-b)/d+(g<b?6:0))/6;
+    else if(mx===g) h=((b-r)/d+2)/6;
+    else h=((r-g)/d+4)/6;
+  }
+  return [h,s,l];
+}
+function hslToRgb(h,s,l) {
+  let r,g,b;
+  if(s===0){ r=g=b=l; }
+  else {
+    const hue2rgb=(p,q,t)=>{ if(t<0)t+=1; if(t>1)t-=1; if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; };
+    const q = l<0.5 ? l*(1+s) : l+s-l*s;
+    const p = 2*l - q;
+    r = hue2rgb(p,q,h+1/3);
+    g = hue2rgb(p,q,h);
+    b = hue2rgb(p,q,h-1/3);
+  }
+  return [Math.round(r*255), Math.round(g*255), Math.round(b*255)];
+}
+function darkenHex(hex, pct) {
+  const [r,g,b] = hexToRgb(hex);
+  return rgbToHex(r*(1-pct), g*(1-pct), b*(1-pct));
+}
+
+// 分5区采样取色
+function extract5Colors(img) {
+  const c = document.createElement('canvas');
+  c.width = 50; c.height = 50;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, 50, 50);
+  const d = ctx.getImageData(0,0,50,50).data;
+  // 分5区：上、中左、中右、下左、下右
+  const regions = [
+    { x0:0,  y0:0,  x1:50, y1:16 },  // 上
+    { x0:0,  y0:16, x1:25, y1:33 },  // 中左
+    { x0:25, y0:16, x1:50, y1:33 },  // 中右
+    { x0:0,  y0:33, x1:25, y1:50 },  // 下左
+    { x0:25, y0:33, x1:50, y1:50 },  // 下右
+  ];
+  const colors = regions.map(({x0,y0,x1,y1}) => {
+    let r=0,g=0,b=0,n=0;
+    for(let y=y0;y<y1;y++){
+      for(let x=x0;x<x1;x++){
+        const i=(y*50+x)*4;
+        r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++;
+      }
+    }
+    return n ? [Math.round(r/n), Math.round(g/n), Math.round(b/n)] : [0,0,0];
+  });
+  // 按HSL的L值排序，从低到高
+  colors.sort((a,b) => {
+    const [, , la] = rgbToHsl(a[0],a[1],a[2]);
+    const [, , lb] = rgbToHsl(b[0],b[1],b[2]);
+    return la - lb;
+  });
+  return colors.map(([r,g,b]) => rgbToHex(r,g,b));
+}
+
+// ---- 上传背景图 ----
+let _lastExtractedColors = null;
+
+function onBgUpload(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const url = ev.target.result;
+    const body = document.getElementById('body');
+    body.style.backgroundImage = `url('${url}')`;
+    body.style.backgroundSize = 'cover';
+    body.style.backgroundPosition = 'center';
+    // 自动适配主题
+    if(document.getElementById('autoThemeCheck').checked) {
+      const img = new Image();
+      img.onload = function() {
+        applyCustomTheme(img);
+        document.getElementById('saveThemeBar').classList.add('show');
+      };
+      img.src = url;
+    }
+    const toast = document.getElementById('cropToast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 4000);
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function applyCustomTheme(img) {
+  const colors = extract5Colors(img);
+  _lastExtractedColors = colors;
+  // colors[0]=最深, colors[1]=第2深, colors[2]=中间(第3), colors[3]=第4, colors[4]=最浅
+  const c = colors;
+  const c2 = hexToRgb(c[2]);
+  const c3 = hexToRgb(c[3]);
+  const darkest = c[0];
+  const c2l = rgbToHsl(c2[0],c2[1],c2[2])[2];
+  const c3l = rgbToHsl(c3[0],c3[1],c3[2])[2];
+  const tabOnFg = c2l < 0.5 ? '#fff' : darkest;
+  const subOnFg = c3l < 0.5 ? '#fff' : darkest;
+  const c2dark = darkenHex(c[2], 0.1);
+  const c3dark = darkenHex(c[3], 0.1);
+
+  const body = document.getElementById('body');
+  body.style.setProperty('--bg', c[4]);
+  body.style.setProperty('--card', `rgba(${hexToRgb(c[3]).join(',')},0.55)`);
+  body.style.setProperty('--tab-bg', 'rgba(255,255,255,0.65)');
+  body.style.setProperty('--tab-fg', darkest);
+  body.style.setProperty('--tab-on-bg', c[2]);
+  body.style.setProperty('--tab-on-fg', tabOnFg);
+  body.style.setProperty('--sub-bg', 'transparent');
+  body.style.setProperty('--sub-fg', c[1]);
+  body.style.setProperty('--sub-on-bg', c[3]);
+  body.style.setProperty('--sub-on-fg', subOnFg);
+  body.style.setProperty('--active1', c[2]);
+  body.style.setProperty('--active2bg', c[3]);
+  body.style.setProperty('--active2fg', subOnFg);
+  body.style.setProperty('--pill-on', c[2]);
+  body.style.setProperty('--btn', c[2]);
+  body.style.setProperty('--btn-h', c2dark);
+  body.style.setProperty('--active2bg-dark', c3dark);
+  body.style.setProperty('--glow', `rgba(${c2.join(',')},0.25)`);
+  body.style.setProperty('--glow-b', c[2]);
+  body.style.setProperty('--icon', c[1]);
+  body.style.setProperty('--check', c[2]);
+
+  // 移除所有theme-xxx类，加上custom-theme
+  body.className = body.className.replace(/\btheme-\S+/g, '').trim();
+  body.classList.add('custom-theme');
+  if(isMobile) body.classList.add('mobile-view');
+
+  // 高亮主题面板对应按钮
+  document.querySelectorAll('.theme-item').forEach(b => b.classList.remove('active'));
+}
+
+function saveCustomTheme() {
+  const name = window.prompt('给这个风格起个名字');
+  if(!name || !name.trim()) return;
+  const colors = _lastExtractedColors;
+  if(!colors) return;
+  const c2 = hexToRgb(colors[2]);
+  const c3 = hexToRgb(colors[3]);
+  const darkest = colors[0];
+  const c2l = rgbToHsl(c2[0],c2[1],c2[2])[2];
+  const c3l = rgbToHsl(c3[0],c3[1],c3[2])[2];
+  const tabOnFg = c2l < 0.5 ? '#fff' : darkest;
+  const subOnFg = c3l < 0.5 ? '#fff' : darkest;
+
+  const body = document.getElementById('body');
+  const vars = {};
+  ['--bg','--card','--tab-bg','--tab-fg','--tab-on-bg','--tab-on-fg',
+   '--sub-bg','--sub-fg','--sub-on-bg','--sub-on-fg','--active1',
+   '--active2bg','--active2fg','--pill-on','--btn','--btn-h',
+   '--active2bg-dark','--glow','--glow-b','--icon','--check'].forEach(v => {
+    vars[v] = body.style.getPropertyValue(v).trim();
+  });
+
+  const tabGrad = `linear-gradient(135deg,${vars['--btn-h']},${vars['--btn']})`;
+  const subGrad = `linear-gradient(135deg,${vars['--active2bg-dark']},${vars['--active2bg']})`;
+
+  const item = {
+    name: name.trim(),
+    vars: vars,
+    tabGrad: tabGrad,
+    subGrad: subGrad,
+    tabFg: tabOnFg,
+    subFg: subOnFg
+  };
+
+  let themes = [];
+  try { themes = JSON.parse(localStorage.getItem('todo_custom_themes') || '[]'); } catch(e) {}
+  themes.push(item);
+  localStorage.setItem('todo_custom_themes', JSON.stringify(themes));
+
+  // 添加到theme-list
+  addThemeItem(item, themes.length - 1);
+
+  // 隐藏bar
+  document.getElementById('saveThemeBar').classList.remove('show');
+}
+
+function addThemeItem(item, idx) {
+  const list = document.querySelector('.theme-list');
+  const btn = document.createElement('button');
+  btn.className = 'theme-item';
+  btn.setAttribute('data-custom-idx', idx);
+  const dotGrad = `linear-gradient(135deg, ${item.vars['--bg']} 50%, ${item.vars['--tab-on-bg']} 50%)`;
+  btn.innerHTML = `<span class="theme-dot" style="background:${dotGrad}"></span>${esc(item.name)}`;
+  btn.onclick = function() {
+    document.querySelectorAll('.theme-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const body = document.getElementById('body');
+    body.className = body.className.replace(/\btheme-\S+/g, '').trim();
+    body.classList.add('custom-theme');
+    if(isMobile) body.classList.add('mobile-view');
+    Object.entries(item.vars).forEach(([k,v]) => body.style.setProperty(k, v));
+  };
+  list.appendChild(btn);
+}
+
+function loadCustomThemes() {
+  let themes = [];
+  try { themes = JSON.parse(localStorage.getItem('todo_custom_themes') || '[]'); } catch(e) {}
+  themes.forEach((item, idx) => addThemeItem(item, idx));
+}
+
+// ===== 今日运势 =====
+let fortuneMode = 'lottery'; // 'lottery' | 'tarot'
+let _currentFortuneResult = null;
+
+const FORTUNE_DATA = [
+  { level:'大吉', w:15, poems:[
+    {text:'云开见月明，万事皆如意。',jie:'乌云散尽，月色照人，诸事皆有转机。等待已久的好消息今日或将到来，有心仪之人的不妨鼓起勇气，合作谈判一开口便易成事。此签大利于主动出击之人，贵人暗中相助，只要你愿意迈出那一步。||大胆说出你想要的，今天的运势站在你这边。',yi:'出行、签约、开工、见贵人',ji:'争执、拖延、轻信他人'},
+    {text:'春风得意马蹄疾，一日看尽长安花。',jie:'春风拂面，马蹄轻快，此乃意气风发之时。你今日的状态与气场都在最佳，魅力自然流露，展示自己的机会就在眼前，不必藏着掖着。偏财运也随势而来，见好要懂得收，莫因一时得意而忘形。||状态最好的时候就要用，今天行动，比明天准备更有效。',yi:'投资、表白、远行、创业',ji:'骄傲、贪心、背信'},
+    {text:'紫气东来福星照，前程似锦步步高。',jie:'祥瑞之气自东方来，福星高照，是积累已久终见回报之象。长久以来的努力今日将有明显进展，付出终于被人看见。贵人或出现在你意想不到的地方，不必执着于从何处得到帮助，保持开放的心态，接受善意不是软弱，是智慧。||凡事稳步推进，不贪快，不懈怠，好运自然延续。',yi:'求职、搬迁、置业、婚嫁',ji:'犹豫、孤僻、懈怠'}
+  ]},
+  { level:'中吉', w:25, poems:[
+    {text:'柳暗花明又一村，循序渐进事竟成。',jie:'山重水复之后忽见新天地，此签应在当下卡住的事终将有所松动。不是一蹴而就的突破，而是渐渐地，你会感觉路通了。推进中的事继续推，关系里的结继续等，不必催促对方，也不必催促自己，时机一到自然水到渠成。||耐心是今天最值钱的东西，别把它用在焦虑上。',yi:'学习、社交、理财、合作',ji:'急躁、冲动、独断'},
+    {text:'花开有时运自来，稳步前行莫徘徊。',jie:'花有花期，缘有缘时，此签告诉你，努力的方向没有错，只是还没到收获的节点。感情上的等待不是没有回应，是对方还在酝酿；事业上的付出不是没有回报，是果实还没熟透。今日最忌中途动摇，你走的路是对的，继续走。||不要被短期的无声动摇，你种下的东西正在生长。',yi:'规划、交友、阅读、运动',ji:'冒进、轻信、懒惰'},
+    {text:'细雨润物无声处，厚积薄发自有时。',jie:'细雨无声，润物于无形，此签是积累之象。今日之付出或许看不到立竿见影的效果，但每一点努力都在沉淀，每一次坚持都在加厚根基。适合做学习类、整理类、沉淀类的事，不适合急着表现或求结果。||少说多做，今天埋下的种子，将来都会发芽。',yi:'沉淀、积累、内省、陪伴',ji:'攀比、焦虑、浮躁'}
+  ]},
+  { level:'平', w:30, poems:[
+    {text:'平平淡淡才是真，安守本分自有福。',jie:'平淡是福，此签平稳，无惊无险，也无大喜大悲。今日不是出风头的时机，低调行事反而顺遂，按部就班把手头的事做好，比强行求突破更明智。感情上安稳就是一种幸运，财运不亏不赚，守住已是胜利。||今天不做重要决定，安心过好这一天就够了。',yi:'整理、反思、储蓄、养生',ji:'贪大、冒险、强求'},
+    {text:'风平浪静好行舟，不急不躁自无忧。',jie:'风平浪静，正是行舟好时机，但此签提醒你不要强行冲浪。今日适合处理积压的日常事务，整理思路，清理积压，不适合强推大项目或做重大决定。给自己一个喘息的空间，不是每天都要有突破，慢下来本身就是一种智慧。||不用今天解决所有问题，能做完手头的事就很好了。',yi:'总结、规划、家务、独处',ji:'妄动、投机、盲从'},
+    {text:'守得云开见月明，稳中求进最从容。',jie:'云层正在散去，月光即将照临，好运已在来路上，只是今天还需再等一等。此签是蓄力之象，适合做准备、整理思路、等待时机，而不是急着出手。有矛盾的关系今日冷处理，给彼此空间，答案不用今天要。||把能量留给真正值得的事，别浪费在焦虑上。',yi:'复习、整理、观察、等待',ji:'急躁、赌气、逞强'}
+  ]},
+  { level:'小凶', w:20, poems:[
+    {text:'乌云蔽日暂时暗，收敛锋芒待天明。',jie:'乌云蔽日，光芒暂收，此签提示今日需要收敛而非出击。容易说错话，容易误解对方，容易在重要的事上判断失误。与其多说，不如少说；与其硬冲，不如先退一步观察局面。财运保守，不适合做任何谈判或重大决定，守住就是今日最大的赢。||今天少说话，多听，多观察，沉住气就是胜利。',yi:'自省、谨慎、守成、避险',ji:'冲动、争执、担保'},
+    {text:'行到水穷须回首，莫把执念当坚持。',jie:'行至山穷水尽处，不是终点，而是转机的信号。此签提示你，一直在努力的某件事，也许是时候重新评估方向了——执念和坚持之间，只差一个清醒的判断。感情上若对方给你的感觉越来越模糊，不要一味耗着；财务上今日不宜大额支出。||停下来想一想，有时候放弃一条路，是为了走上对的那条。',yi:'止损、放下、求助、休息',ji:'固执、硬撑、强求'},
+    {text:'暗流涌动需警惕，三思后行避风波。',jie:'表面平静之下暗流涌动，此签提醒你留意那些还没浮出水面的变化。周围可能有些动向你尚未察觉，今日不宜轻易透露自己的计划，也不宜急着表态。少说多听，多观察，今天获得的信息，比你输出的更有价值。||保持警觉，三思再行动，不确定的事先缓一缓。',yi:'审慎、沉默、观望、节制',ji:'冒险、轻信、贪婪'}
+  ]},
+  { level:'大凶', w:10, poems:[
+    {text:'风雨如磐暗故园，蛰伏静候天地宽。',jie:'风雨交加，天地沉暗，此乃大凶之签，今日诸事皆不宜强行推进。感情上容易起争执，忍一忍就过；事业上阻力重重，能拖则拖，不强求结果；财运低迷，今日切勿碰任何钱的事。蛰伏不是失败，是等待天地转宽的智慧。||今天只做三件事：好好吃饭，好好休息，不做任何重要决定。',yi:'蛰伏、学习、断舍离',ji:'投资、签约、远行、担保'},
+    {text:'千山暮雪独行难，退一步处见青山。',jie:'千山暮雪，路途艰难，今日你可能感到孤立无援，四面皆是阻力。但这是暂时的处境，不是永久的命运。不要在情绪最低落的时候做决定，不要一个人死撑。退一步，主动联系一个让你安心的人，说说话，被接住一次，比独自扛着有用得多。||今天你需要被支持，主动开口求助不是软弱。',yi:'退让、放下、求助、等待',ji:'强求、对抗、执念'},
+    {text:'浮云蔽白日，游子不顾返。',jie:'浮云遮蔽了太阳，游子迷失了方向，此签警示迷途之险。今日可能有诱人的机会或甜言蜜语出现，但其背后暗藏风险，不可轻信。财务上尤其需要谨慎，任何投资和担保今日皆不宜沾手。回归基本面，做最简单安全的事，守住已有的，才是今日最大的智慧。||越是诱人的东西今天越要警惕，守住就是赢。',yi:'蛰伏、静守、学习、断舍离',ji:'投资、冒险、轻信、担保'}
+  ]}
+];
+
+const TAROT_MAJOR = [
+  {name:'愚者',u:'天真自由，新的开始',r:'鲁莽冒险，不顾后果',s:'感情：有一见钟情的可能，别因为"太快了"压制自己的感受。\n事业：适合尝试从没做过的事，不用计划太多，先迈出去再说。\n财运：有点小运气，但别一次押太多。\n建议：今天的你适合做那件一直没勇气开始的事。',dec:'✦',img:'https://upload.wikimedia.org/wikipedia/commons/9/90/RWS_Tarot_00_Fool.jpg'},
+  {name:'魔术师',u:'创造力强，万事俱备',r:'能力不足，方向错误',s:'感情：主动出击效果最好，你今天的表达能力超强。\n事业：你手里的资源比你以为的多，整合一下就能用。\n财运：适合谈价格、争取资源，开口就有收获。\n建议：别等条件齐全再行动，你现在已经够了。',dec:'☀',img:'https://upload.wikimedia.org/wikipedia/commons/d/de/RWS_Tarot_01_Magician.jpg'},
+  {name:'女祭司',u:'直觉敏锐，内心平静',r:'忽视直觉，过度理性',s:'感情：你对这段关系的感觉是对的，不要被对方的解释说服。\n事业：今天适合独立思考，开会听别人说就好，不用急着表态。\n财运：直觉告诉你不对劲的投资，真的别碰。\n建议：今天少说多感受，你的内心已经有答案了。',dec:'☽',img:'https://upload.wikimedia.org/wikipedia/commons/8/88/RWS_Tarot_02_High_Priestess.jpg'},
+  {name:'皇后',u:'丰盛滋养，感性美好',r:'过度依赖，缺乏安全感',s:'感情：适合创造仪式感，一顿好饭、一束花，都能让关系升温。\n事业：今天你的亲和力最强，适合做需要「被人喜欢」的事。\n财运：消费享受没问题，但记得给自己留余量。\n建议：好好照顾自己，你状态好了，身边的事自然也顺。',dec:'✿',img:'https://upload.wikimedia.org/wikipedia/commons/d/d2/RWS_Tarot_03_Empress.jpg'},
+  {name:'皇帝',u:'权威稳定，掌控全局',r:'独断专行，过于强硬',s:'感情：你今天容易强势，记得给对方说话的空间。\n事业：适合做决定、定计划、推进卡住的项目，执行力超强。\n财运：稳健投资，长期规划，今天适合做财务梳理。\n建议：你有能力掌控全局，但别忘了听听别人的想法。',dec:'♔',img:'https://upload.wikimedia.org/wikipedia/commons/c/c3/RWS_Tarot_04_Emperor.jpg'},
+  {name:'教皇',u:'传统智慧，指引方向',r:'打破常规，质疑权威',s:'感情：可以向长辈或有经验的朋友取经，他们能给你有用的建议。\n事业：按规则来反而走得稳，今天不适合剑走偏锋。\n财运：传统理财方式更可靠，别被新概念忽悠了。\n建议：今天适合拜访导师、请教前辈，谦虚一点有好处。',dec:'✧',img:'https://upload.wikimedia.org/wikipedia/commons/8/8d/RWS_Tarot_05_Hierophant.jpg'},
+  {name:'恋人',u:'真爱选择，和谐关系',r:'感情分歧，犹豫不决',s:'感情：今天适合深谈，把藏在心里的话说出来，对方准备好听了。\n事业：遇到岔路口，跟着内心走，不是跟着利益走。\n财运：和别人合伙的事今天可以推进，双赢的机会。\n建议：真正重要的选择，答案其实你早就知道了。',dec:'♥',img:'https://upload.wikimedia.org/wikipedia/commons/3/3a/TheLovers.jpg'},
+  {name:'战车',u:'意志坚定，勇往直前',r:'失控冲动，方向迷失',s:'感情：感情上可能有些拉锯，你要主导节奏，但别用蛮力。\n事业：有阻力？直接穿过去，今天的你能量足，别停。\n财运：可以为目标大胆投入，但要有计划，不是乱花。\n建议：专注一件事冲，分心的事先放下，今天单点突破效果最好。',dec:'⚔',img:'https://upload.wikimedia.org/wikipedia/commons/9/9b/RWS_Tarot_07_Chariot.jpg'},
+  {name:'力量',u:'内在勇气，温柔克制',r:'自我怀疑，缺乏信心',s:'感情：遇到争执，用温柔代替硬刚，效果好十倍。\n事业：越难的事今天越能做成，你的耐心是最大武器。\n财运：控制冲动消费，克制本身就是赚到。\n建议：真正的力量不是不害怕，是害怕了还是做了。',dec:'♛',img:'https://upload.wikimedia.org/wikipedia/commons/f/f5/RWS_Tarot_08_Strength.jpg'},
+  {name:'隐士',u:'独处深思，寻找答案',r:'孤僻逃避，拒绝沟通',s:'感情：今天需要一些独处时间，不用强迫自己黏着对方。\n事业：适合深度思考、整理思路，不适合开会和协作。\n财运：审慎检视一下最近的财务，有没有在漏钱的地方。\n建议：关掉消息，给自己两小时安静，你需要的答案会在静处浮现。',dec:'✦',img:'https://upload.wikimedia.org/wikipedia/commons/4/4d/RWS_Tarot_09_Hermit.jpg'},
+  {name:'命运之轮',u:'命运转折，新的循环',r:'厄运连连，抗拒变化',s:'感情：关系会有新的变化，可能是好的转折，别抗拒。\n事业：局面要转了，提前准备好，抓住第一个出现的机会。\n财运：财运波动，高点别贪，低点别慌。\n建议：变化来了就顺势，抗拒只会让你更累。',dec:'☸',img:'https://upload.wikimedia.org/wikipedia/commons/3/3c/RWS_Tarot_10_Wheel_of_Fortune.jpg'},
+  {name:'正义',u:'公平正义，真相大白',r:'不公偏私，逃避责任',s:'感情：一段关系里有什么不公平的地方，今天是说清楚的好时机。\n事业：该你的就拿，不该你的别伸手，今天因果很清晰。\n财运：账目清晰最重要，有纠纷的钱今天可以处理。\n建议：做事对得起自己的良心，结果自然站在你这边。',dec:'⚖',img:'https://upload.wikimedia.org/wikipedia/commons/e/e0/RWS_Tarot_11_Justice.jpg'},
+  {name:'倒吊人',u:'换个角度，耐心等待',r:'固执不变，毫无进展',s:'感情：你们之间的僵局，换个角度可能根本不是问题。\n事业：暂停一下反而有好处，强行推进只会更乱。\n财运：今天不适合大动作，观望就好。\n建议：放慢下来，你现在看到的可能不是全貌，等一等再决定。',dec:'✧',img:'https://upload.wikimedia.org/wikipedia/commons/2/2b/RWS_Tarot_12_Hanged_Man.jpg'},
+  {name:'死神',u:'结束过去，重生蜕变',r:'抗拒改变，执念难舍',s:'感情：放下那段已经结束的关系，或者一个不该继续抱有的期待。\n事业：有什么旧的工作方式、合作关系该结束了，别拖。\n财运：清理掉那些一直在亏的投资，止损就是赚。\n建议：结束不是失败，是为了给新的东西腾位置。',dec:'♰',img:'https://upload.wikimedia.org/wikipedia/commons/d/d7/RWS_Tarot_13_Death.jpg'},
+  {name:'节制',u:'平衡和谐，适度从容',r:'失衡极端，过度消耗',s:'感情：不要把全部注意力都压在一段关系上，留一些给自己。\n事业：今天适合协调多方需求，你的平衡感是优势。\n财运：收支平衡，不超出计划，今天稳稳的就好。\n建议：过犹不及，今天凡事都留七分，别用力过猛。',dec:'☽',img:'https://upload.wikimedia.org/wikipedia/commons/f/f8/RWS_Tarot_14_Temperance.jpg'},
+  {name:'恶魔',u:'欲望诱惑，执念束缚',r:'挣脱枷锁，获得自由',s:'感情：是真的喜欢对方，还是只是怕孤独？今天可以想清楚。\n事业：是什么让你一直觉得出不去？那个限制可能只存在于你脑子里。\n财运：冲动消费的念头今天很强，克制一下，明天再看还想不想买。\n建议：看看你在什么事上耗了太多，那个地方可能需要松手了。',dec:'♠',img:'https://upload.wikimedia.org/wikipedia/commons/5/55/RWS_Tarot_15_Devil.jpg'},
+  {name:'塔',u:'突变崩塌，真相显现',r:'避免灾难，拖延改变',s:'感情：可能有一个真相突然摆在面前，接受它，哪怕很难受。\n事业：计划可能被打乱，深呼吸，在废墟里找能用的东西。\n财运：避免大额决策，今天变数太多。\n建议：旧的不倒新的不来，崩塌之后才是真正的重建。',dec:'⚡',img:'https://upload.wikimedia.org/wikipedia/commons/5/53/RWS_Tarot_16_Tower.jpg'},
+  {name:'星星',u:'希望灵感，内心宁静',r:'失去信心，迷茫无助',s:'感情：你值得被好好对待，别将就。\n事业：灵感今天特别多，记下来，哪怕只是随手写在备忘录里。\n财运：长远来看会变好，现在做的每一点积累都有意义。\n建议：不管今天发生了什么，睡前想一件还不错的小事，明天会更好。',dec:'✦',img:'https://upload.wikimedia.org/wikipedia/commons/d/db/RWS_Tarot_17_Star.jpg'},
+  {name:'月亮',u:'潜意识深，直觉迷幻',r:'恐惧焦虑，迷雾散去',s:'感情：你隐约感觉对方有些不对劲，这个感觉不是多想，留意一下。\n事业：今天信息容易有误差，重要的事再确认一遍再行动。\n财运：看起来很好的机会，今天先不急，雾散了再看。\n建议：你的焦虑有一部分是真实的信号，别全部当作「想太多」压下去。',dec:'☾',img:'https://upload.wikimedia.org/wikipedia/commons/7/7f/RWS_Tarot_18_Moon.jpg'},
+  {name:'太阳',u:'光明成功，活力四射',r:'乐观过度，短暂快乐',s:'感情：今天适合约出来见面，你的状态和气场都在线。\n事业：展示自己、争取机会，今天的你是被看见的。\n财运：偏财运好，但别因为高兴乱花。\n建议：今天就是个好日子，把待办清单上那件一直拖着的事做掉。',dec:'☀',img:'https://upload.wikimedia.org/wikipedia/commons/1/17/RWS_Tarot_19_Sun.jpg'},
+  {name:'审判',u:'觉醒召唤，重新出发',r:'自我否定，逃避审判',s:'感情：是时候认真想想这段关系到底要去哪里，给自己一个答案。\n事业：有一件事一直没做决定，今天可以了，时机到了。\n财运：过去的财务决策有个结果要面对，直视它，能调整就调整。\n建议：你已经走了很长一段路，现在是时候看清楚下一段要去哪里了。',dec:'☀',img:'https://upload.wikimedia.org/wikipedia/commons/d/dd/RWS_Tarot_20_Judgement.jpg'},
+  {name:'世界',u:'圆满达成，新的旅程',r:'未完成感，缺乏满足',s:'感情：这段关系进入了一个新阶段，值得庆祝一下。\n事业：一个阶段性的目标完成了，停下来复盘一下再出发。\n财运：之前的努力开始有回报，可以给自己一点小奖励。\n建议：你做到了。不管过程多难，你到这里了。好好感受一下这个时刻。',dec:'✿',img:'https://upload.wikimedia.org/wikipedia/commons/f/ff/RWS_Tarot_21_World.jpg'}
+];
+
+function _minorData(){
+  const suits=[
+    {n:'权杖',t:'行动与热情',
+     ups:['新的行动计划','行动平衡与选择','热情扩张与成长','稳定基础与安全感','竞争挑战与冲突','快速行动进展','防御坚守阵地','快速变化与旅行','面临抉择考验','最终胜利成功','创新领导力','热情冒险精神','创造力与魅力','果断权威远见'],
+     revs:['行动受阻延误','力量失衡犹豫','过度扩张分散','基础不稳固执','冲突加剧混乱','进展缓慢急躁','防守过度恐惧','变化失控焦虑','选择困难逃避','成功延迟失落','领导力不足','冒险变鲁莽','创造力受阻','权威滥用傲慢']},
+    {n:'圣杯',t:'情感与关系',
+     ups:['新的情感开始','情感平衡选择','深厚友谊连接','稳固情感基础','情感失落悲伤','美好回忆怀旧','内心想象丰富','果断离开痛苦','满足喜悦成就','家庭幸福圆满','直觉灵感创造力','浪漫理想追求','情感丰盛慈爱','情感成熟包容'],
+     revs:['情感封闭拒绝','内心矛盾纠结','关系过度依赖','情感空虚无聊','沉溺悲伤无法自拔','过度沉溺幻想','想象脱离现实','逃避恐惧焦虑','不满足贪得无厌','家庭纷争不和','直觉混乱迷失','理想破灭失望','情感操控占有','情感冷漠疏离']},
+    {n:'宝剑',t:'思想与挑战',
+     ups:['清晰思维新想法','困难抉择平衡','心痛悲伤离别','休息恢复平静','争执冲突对抗','艰难过渡转变','突破困境策略','限制突破观察','焦虑噩梦恐惧','结束痛苦解脱','清晰真相正义','快速思维沟通','独立思考创新','权威理性决断'],
+     revs:['思维混乱谎言','逃避抉择僵局','无法走出伤痛','逃避现实不安','冲突升级两败','抗拒变化拖延','策略失败无助','突破限制受阻','希望浮现转机','痛苦结束释然','真相扭曲偏执','沟通失误误解','思维孤立偏激','独裁冷酷无情']},
+    {n:'星币',t:'物质与现实',
+     ups:['新财富机会','财务平衡规划','物质丰盛成果','稳定积累勤奋','财务困难损失','慷慨施与分享','耐心评估等待','勤奋精进成长','独立自主独立','稳固财富传承','务实规划稳定','勤奋学习成长','富足安全感','成熟稳健权威'],
+     revs:['机会错失延误','财务失衡混乱','物质挥霍浪费','懒惰停滞不前','财务压力加重','吝啬自私守财','评估失误冒进','停滞不进退缩','依附他人软弱','遗产纠纷争议','规划短视失败','停止学习固执','贫乏不安全感','权威滥用腐败']}
+  ];
+  const ranks=['Ace','二','三','四','五','六','七','八','九','十','侍从','骑士','皇后','国王'];
+  const uAdv=['开始新计划或投资，机会来了。','寻找平衡，兼顾各方面。','稳步扩张，不要急躁。','打好基础，耐心等待收获。','面对挑战，勇敢化解矛盾。','快速行动把握时机。','坚守阵地，不要轻举妄动。','拥抱变化，灵活应对。','面临抉择，相信直觉。','享受成果，继续前行。','发挥领导才能，勇于创新。','带着热情冒险，机会在远方。','展现创造力和魅力。','果断决策，用远见引领。','敞开内心，接纳新感情。','在情感中做出平衡选择。','珍惜深厚的友谊和连接。','经营稳固的情感基础。','允许自己悲伤，然后放下。','珍惜美好回忆，继续前行。','发挥想象力，探索内心。','果断离开让你痛苦的关系。','感恩已拥有的一切。','享受家庭温馨和幸福。','倾听直觉，捕捉灵感。','勇敢追求心中的理想。','用丰盈的爱滋养周围。','以成熟态度经营感情。','理清思路，新想法值得尝试。','勇敢面对困难的抉择。','允许自己疗伤，时间会治愈。','给自己休息和恢复的空间。','勇敢面对冲突，不要回避。','耐心度过转变期。','用策略和智慧突破困境。','保持观察，等待突破时机。','不要恐惧，希望就在前方。','结束痛苦，迎接新生。','追求真相和公正。','快速沟通，想法要表达。','独立思考，不要盲从。','用理性做出权威决策。','把握新的财务机会。','做好财务规划和平衡。','享受物质丰收的成果。','勤奋积累，稳步增长。','面对财务损失，保持冷静。','慷慨分享，回报自来。','耐心等待评估再行动。','勤奋精进，不断提升自己。','独立自主，创造财富。','稳固根基，为未来传承。'];
+  const rAdv=['先等等，时机未到。','理清方向再行动。','调整节奏，不要过度扩张。','审视基础是否稳固。','化解矛盾，避免冲突升级。','保持耐心，不要急躁。','灵活应对，不要固执。','等待变化，顺势而为。','信任直觉，做出选择。','庆祝后再出发。','谦逊领导，不要傲慢。','控制冒险冲动。','寻找新的创造方向。','谦逊务实，不要独断。','面对内心，不要封闭。','做出选择，不要犹豫。','放下过度依赖，做自己。','充实内心，不要空虚。','学会释怀，走出悲伤。','回归现实，不要沉溺。','脚踏实地，不要空想。','勇敢面对，不要逃避。','知足常乐，不要贪婪。','修复家庭关系。','清醒头脑，不要迷失。','面对现实，调整期望。','给予自由，不要控制。','敞开心扉，不要冷漠。','澄清思绪，不要被误导。','勇敢抉择，不要逃避。','走出伤痛，面对生活。','面对不安，不要逃避。','停止争斗，寻求和解。','果断行动，不要拖延。','寻求帮助，不要孤军奋战。','抓住机会，突破限制。','看到希望，保持信心。','放下执念，获得释然。','客观看待，不要偏执。','澄清误解，重新沟通。','开放交流，不要孤立。','温和处事，不要冷酷。','等待时机，不要急躁投资。','重新审视财务计划。','不要挥霍，珍惜已有。','调整方法，不要盲目勤奋。','接受教训，重新规划。','适度给予，不要过度。','谨慎评估，不要冲动。','调整方向，不要死磕。','寻求独立，不要依附。','审视长远规划。'];
+  const cards=[];
+  let ai=0;
+  suits.forEach(suit=>{
+    ranks.forEach((rank,i)=>{
+      let dec;
+      if(i<10){
+        const sym=suit.n==='权杖'?'♦':suit.n==='圣杯'?'♥':suit.n==='宝剑'?'♠':'✦';
+        dec=sym.repeat(Math.max(1,i+1));
+      }else{
+        dec=['♥','⚔','♛','♔'][i-10];
+      }
+      cards.push({
+        name:suit.n+rank, rank,
+        u:suit.ups[i%suit.ups.length]||'', r:suit.revs[i%suit.revs.length]||'',
+        us:uAdv[ai%uAdv.length]||'', rs:rAdv[ai%rAdv.length]||'',
+        dec
+      });
+      ai++;
+    });
+  });
+  return cards;
+}
+const TAROT_MINOR = _minorData();
+const ALL_TAROT = [...TAROT_MAJOR, ...TAROT_MINOR];
+
+function drawLottery(){
+  const total=FORTUNE_DATA.reduce((a,b)=>a+b.w,0);
+  let r=Math.random()*total;
+  for(const f of FORTUNE_DATA){
+    r-=f.w;
+    if(r<=0){
+      const pick=f.poems[Math.floor(Math.random()*f.poems.length)];
+      return{type:'lottery',level:f.level,poem:pick.text,jie:pick.jie,yi:pick.yi,ji:pick.ji};
+    }
+  }
+  const last=FORTUNE_DATA[FORTUNE_DATA.length-1];
+  const pick=last.poems[0];
+  return{type:'lottery',level:last.level,poem:pick.text,jie:pick.jie,yi:pick.yi,ji:pick.ji};
+}
+
+function drawTarot(){
+  const card=ALL_TAROT[Math.floor(Math.random()*ALL_TAROT.length)];
+  const upright=Math.random()<0.6;
+  return{
+    type:'tarot', name:card.name, dec:card.dec||'✦',
+    rank:card.rank||null,
+    img:card.img||null,
+    upright, pos:upright?'正位':'逆位',
+    meaning:upright?card.u:card.r,
+    advice:upright?(card.us||card.s||''):(card.rs||card.s||'')
+  };
+}
+
+function renderFortuneResult(){
+  const c=document.getElementById('fortuneContent');
+  const fd=getFortuneToday();
+  const savedResult = fd && (fortuneMode==='lottery' ? fd.lottery : fd.tarot);
+
+  if(savedResult){
+    if(savedResult.type==='lottery'){
+      c.innerHTML=`<div class="fortune-result">
+        <div class="fortune-level ${savedResult.level}">【${savedResult.level}】</div>
+        <div class="fortune-poem">「${savedResult.poem}」</div>
+        <div class="fortune-jie"><span class="fortune-jie-label">解签：</span>${(savedResult.jie.split('||')[0]||savedResult.jie.replace(/感情：|事业：|财运：|建议：/g,'').replace(/\n/g,' ').trim())}</div>
+        ${savedResult.jie.includes('||')?`<div class="fortune-advice">✦ ${savedResult.jie.split('||')[1].trim()}</div>`:savedResult.jie.includes('建议：')?`<div class="fortune-advice">✦ ${savedResult.jie.split('建议：').pop().trim()}</div>`:''}
+        <hr class="fortune-divider">
+        <div class="fortune-yiji">
+          <div class="fortune-yi"><div class="fortune-yi-label">今日宜</div>${savedResult.yi}</div>
+          <div class="fortune-ji"><div class="fortune-ji-label">今日忌</div>${savedResult.ji}</div>
+        </div>
+        <div class="fortune-locked">今日签已定，明日再来</div>
+      </div>`;
+    } else {
+      // Build ASCII tarot art
+      // Major arcana: rank is undefined/null; use savedResult.dec for deco, name is card name
+      // Minor arcana: rank is a string like "二","三"..."侍从"..."国王"
+      const majorRomanMap = {
+        '愚者':'0','魔术师':'I','女祭司':'II','皇后':'III','皇帝':'IV','教皇':'V',
+        '恋人':'VI','战车':'VII','力量':'VIII','隐士':'IX','命运之轮':'X',
+        '正义':'XI','倒吊人':'XII','死神':'XIII','节制':'XIV','恶魔':'XV',
+        '塔':'XVI','星星':'XVII','月亮':'XVIII','太阳':'XIX','审判':'XX','世界':'XXI'
+      };
+      const majorEnMap = {
+        '愚者':'The Fool','魔术师':'The Magician','女祭司':'High Priestess','皇后':'The Empress',
+        '皇帝':'The Emperor','教皇':'The Hierophant','恋人':'The Lovers','战车':'The Chariot',
+        '力量':'Strength','隐士':'The Hermit','命运之轮':'Wheel of Fortune','正义':'Justice',
+        '倒吊人':'The Hanged Man','死神':'Death','节制':'Temperance','恶魔':'The Devil',
+        '塔':'The Tower','星星':'The Star','月亮':'The Moon','太阳':'The Sun',
+        '审判':'Judgement','世界':'The World'
+      };
+      const suitSymMap = {'权杖':'♦','圣杯':'♥','宝剑':'♠','星币':'✦'};
+      const suitNames = ['权杖','圣杯','宝剑','星币'];
+      const isMajor = !savedResult.rank;
+      let numeral='', enName='', deco=savedResult.dec||'✦';
+      if(isMajor){
+        numeral = majorRomanMap[savedResult.name]||'';
+        enName = majorEnMap[savedResult.name]||'';
+      } else {
+        let suit='';
+        for(let s of suitNames){ if(savedResult.name.startsWith(s)){suit=s;break;} }
+        const sym=suitSymMap[suit]||'✦';
+        const rankNums={'Ace':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+        const rn = rankNums[savedResult.rank];
+        deco = rn ? sym.repeat(Math.min(rn,5)) : ({'侍从':'◈◈','骑士':'◆◆','皇后':'◇◇◇','国王':'◆◆◆'}[savedResult.rank]||sym);
+        enName = suit ? {权杖:'Wands',圣杯:'Cups',宝剑:'Swords',星币:'Pentacles'}[suit] : '';
+      }
+      let html=`<div class="tarot-card">`;
+      // 卡片牌面
+      const revClass = savedResult.upright?'':'reversed';
+      // 统一使用精致卡片面；img字段留存备用，等有图片时切换
+      html+=`<div class="tarot-card-face ${revClass}">
+        <div class="tc-numeral">${numeral}</div>
+        <div class="tc-deco">${deco}</div>
+        <div class="tc-name">${savedResult.name}</div>
+        <div class="tc-en">${enName}</div>
+      </div>`;
+      if(!savedResult.upright) html+=`<div class="tarot-rev-label">▼ 逆位</div>`;
+      html+=`<div class="tarot-name">${savedResult.name} · ${savedResult.pos}</div>`;
+      html+=`<div class="tarot-pos ${savedResult.upright?'upright':'reversed'}">${savedResult.pos}：${savedResult.meaning}</div>`;
+      // 大阿尔卡那有分角度建议（含\n），小阿尔卡那根据牌面含义动态生成
+      let adviceHtml = savedResult.advice||'';
+      if(!isMajor && adviceHtml && !adviceHtml.includes('\n')){
+        const m = savedResult.meaning||''; // 例如「防守过度恐惧」
+        const suit = savedResult.name.replace(/[Ace二三四五六七八九十侍从骑士皇后国王]/g,'').replace(/\s/g,'');
+        const suitCtx = {
+          '权杖':'行动与计划', '圣杯':'情感与关系', '宝剑':'思维与沟通', '星币':'财务与现实'
+        }[suit] || '整体运势';
+        const pos = savedResult.upright;
+        // 根据花色定制感情/事业/财运侧重
+        const loveMap = {
+          '权杖': pos?'感情上有活力，适合主动出击，推进关系往前走。':'感情上容易因冲动产生摩擦，今天说话前先想一想。',
+          '圣杯': pos?'情感顺畅，对方对你的感受是正面的，可以多一点联系。':'情感上有些堵塞，给彼此一点空间，别急着求答案。',
+          '宝剑': pos?'感情上需要一次坦诚的沟通，说清楚比拖着好。':'感情上容易误解对方意思，重要的话今天先别说。',
+          '星币': pos?'感情踏实稳定，适合一起做点实际的事，比如规划未来。':'感情上可能因现实压力产生摩擦，理解对方的难处。'
+        }[suit] || (pos?'感情顺势而为，积极回应。':'感情上保持耐心，先观察再行动。');
+        const workMap = {
+          '权杖': pos?`工作上${m}，适合主动推进、争取资源。`:`工作上${m}，暂时别硬冲，找到方向再动。`,
+          '圣杯': pos?`工作中人际关系顺畅，适合协作和谈判。`:`工作中容易受情绪影响，保持专业，别把个人感受带进去。`,
+          '宝剑': pos?`思路清晰，适合解决复杂问题，今天的判断力在线。`:`思维容易混乱，重要决定多确认一遍，别被信息误导。`,
+          '星币': pos?`工作上${m}，踏实执行，有积累就有回报。`:`工作上${m}，审视一下方法是否需要调整。`
+        }[suit] || (pos?`工作上${m}，稳步推进。`:`工作上${m}，适当放缓节奏。`);
+        const moneyMap = {
+          '权杖': pos?'财运有活力，可以考虑小额尝试新机会。':'冲动消费风险高，今天钱包捂紧一点。',
+          '圣杯': pos?'财运平稳，适合和信任的人合作理财。':'财务上容易因情绪做决定，冷静再出手。',
+          '宝剑': pos?'财运需要用脑子，货比三家、看清条款再行动。':'财务上要格外小心，合同和数字仔细核对。',
+          '星币': pos?'财运稳健，踏实积累比投机更靠谱。':'财务压力较大，先守住已有的，别加杠杆。'
+        }[suit] || (pos?'财运尚可，保持稳健。':'财务上保守为主。');
+        adviceHtml = `感情：${loveMap}\n事业：${workMap}\n财运：${moneyMap}\n建议：${adviceHtml}`;
+      }
+      // 分块渲染塔罗解读
+      const advLines = adviceHtml.split('\n').filter(l=>l.trim());
+      if(advLines.length > 1){
+        html+=`<div class="tarot-blocks">`;
+        for(const line of advLines){
+          const colonIdx = line.indexOf('：');
+          if(colonIdx>0){
+            const label = line.slice(0,colonIdx);
+            const content = line.slice(colonIdx+1);
+            html+=`<div class="tarot-block"><span class="tarot-block-label">${label}</span><span class="tarot-block-content">${content}</span></div>`;
+          } else {
+            html+=`<div class="tarot-block tarot-block-plain">${line}</div>`;
+          }
+        }
+        html+=`</div>`;
+      } else {
+        html+=`<div class="tarot-advice">${adviceHtml}</div>`;
+      }
+      html+=`<div class="fortune-locked">今日塔罗已定，明日再来</div>`;
+      html+=`</div>`;
+      c.innerHTML=html;
+    }
+    return;
+  }
+
+  // Not drawn yet — show draw button
+  if(fortuneMode==='lottery'){
+    c.innerHTML=`<div class="fortune-draw-area"><button class="fortune-draw-btn" onclick="doDraw()">✦ 抽一签</button></div>`;
+  } else {
+    c.innerHTML=`<div class="fortune-draw-area"><button class="fortune-draw-btn" onclick="doDraw()">✦ 抽一张牌</button></div>`;
+  }
+}
+
+function openFortune(){
+  const ov=document.getElementById('fortuneOverlay');
+  ov.classList.add('show');
+  // Default to lottery tab; renderFortuneResult will show result or draw button
+  fortuneMode='lottery';
+  updateFortuneTabs();
+  renderFortuneResult();
+}
+
+function closeFortune(){
+  document.getElementById('fortuneOverlay').classList.remove('show');
+}
+
+function doDraw(){
+  // Check if already drawn today for this mode
+  const fd=getFortuneToday();
+  const alreadyDone = fd && (fortuneMode==='lottery' ? fd.lottery : fd.tarot);
+  if(alreadyDone){ renderFortuneResult(); return; }
+
+  const btn = document.querySelector('.fortune-draw-btn');
+  if(btn) {
+    btn.disabled = true;
+    if(fortuneMode==='lottery'){
+      btn.classList.add('shaking');
+      setTimeout(()=>{
+        btn.classList.remove('shaking');
+        const result = drawLottery();
+        saveFortuneToday(result);
+        renderFortuneResult();
+        const el = document.querySelector('.fortune-result');
+        if(el) el.classList.add('appearing');
+      }, 700);
+    } else {
+      // 塔罗：先展示占位翻牌动画，再渲染结果
+      const c = document.getElementById('fortuneContent');
+      c.innerHTML = `<div class="tarot-card" style="text-align:center;padding:30px 0"><div class="tarot-art" style="animation:flipCard 0.7s ease forwards">┌────────────┐\n│            │\n│   ？？？   │\n│            │\n│    ✦✦✦    │\n└────────────┘</div></div>`;
+      setTimeout(()=>{
+        const result = drawTarot();
+        saveFortuneToday(result);
+        renderFortuneResult();
+        const el = c.querySelector('.tarot-card');
+        if(el) el.classList.add('appearing');
+      }, 700);
+    }
+  } else {
+    const result=fortuneMode==='lottery'?drawLottery():drawTarot();
+    saveFortuneToday(result);
+    renderFortuneResult();
+  }
+}
+
+function switchFortuneTab(mode){
+  fortuneMode=mode;
+  updateFortuneTabs();
+  renderFortuneResult();
+}
+
+function updateFortuneTabs(){
+  document.querySelectorAll('.fortune-tab').forEach(btn=>{
+    btn.classList.remove('active');
+  });
+  const tabs=document.querySelectorAll('.fortune-tab');
+  if(fortuneMode==='lottery') tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+}
+
+// localStorage format: {date, lottery: {...}|null, tarot: {...}|null}
+// Migration: old format had {date, result: {...}}
+function getFortuneToday(){
+  try{
+    const d=JSON.parse(localStorage.getItem('fortune_today')||'null');
+    if(!d || d.date!==todayStr()) return null;
+    // Migrate old format
+    if(d.result && !d.lottery && !d.tarot){
+      const migrated = {date: d.date, lottery: null, tarot: null};
+      if(d.result.type==='lottery') migrated.lottery = d.result;
+      else if(d.result.type==='tarot') migrated.tarot = d.result;
+      localStorage.setItem('fortune_today', JSON.stringify(migrated));
+      return migrated;
+    }
+    return d;
+  }catch(e){}
+  return null;
+}
+
+function saveFortuneToday(result){
+  const existing = getFortuneToday() || {date: todayStr(), lottery: null, tarot: null};
+  if(result.type==='lottery') existing.lottery = result;
+  else if(result.type==='tarot') existing.tarot = result;
+  existing.date = todayStr();
+  localStorage.setItem('fortune_today', JSON.stringify(existing));
+}
+
+function checkAutoFortune(){
+  // Auto-open if lottery not yet drawn today
+  const fd = getFortuneToday();
+  if(!fd || !fd.lottery){
+    fortuneMode='lottery';
+    updateFortuneTabs();
+    renderFortuneResult();
+    document.getElementById('fortuneOverlay').classList.add('show');
+  }
+}
+
+// ---- 初始化 ----
+// 恢复主题
+const savedTheme = localStorage.getItem('todo_theme') || '';
+if(savedTheme) {
+  const body = document.getElementById('body');
+  body.classList.add('theme-' + savedTheme);
+  const btn = document.querySelector(`.theme-item[data-theme="${savedTheme}"]`);
+  if(btn){ document.querySelectorAll('.theme-item').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+}
+// 恢复自定义风格列表
+loadCustomThemes();
+autoRollover();
+document.getElementById('addBtn').addEventListener('click', addItem);
+document.getElementById('todoInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addItem(); });
+render();
+// 今日运势自动弹出
+checkAutoFortune();
+</script>
+</body>
+</html>
